@@ -16,16 +16,27 @@ final class QueueCollector implements SummaryCollectorInterface
     use CollectorTrait;
 
     /**
-     * @var array[]
+     * @var array<string, list<array{message: MessageInterface, line: string}>>
      */
     private array $pushes = [];
+
+    /**
+     * @var list<array{id: string, status: string, line: string}>
+     */
     private array $statuses = [];
 
     /**
-     * @var array[]
+     * @var array<string, list<MessageInterface>>
      */
     private array $processingMessages = [];
 
+    /**
+     * @return array{
+     *     pushes: array<string, list<array{message: MessageInterface, line: string}>>,
+     *     statuses: list<array{id: string, status: string, line: string}>,
+     *     processingMessages: array<string, list<MessageInterface>>
+     * }|array{}
+     */
     public function getCollected(): array
     {
         if (!$this->isActive()) {
@@ -72,6 +83,9 @@ final class QueueCollector implements SummaryCollectorInterface
         $this->processingMessages[$queueName][] = $message;
     }
 
+    /**
+     * @return array{countPushes: int, countStatuses: int, countProcessingMessages: int}|array{}
+     */
     public function getSummary(): array
     {
         if (!$this->isActive()) {

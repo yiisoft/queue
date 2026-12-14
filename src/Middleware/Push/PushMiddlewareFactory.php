@@ -67,6 +67,9 @@ final class PushMiddlewareFactory extends MiddlewareFactory implements PushMiddl
     protected function wrapMiddleware(callable $callback): PushMiddlewareInterface
     {
         return new class ($callback) implements PushMiddlewareInterface {
+            /**
+             * @var callable
+             */
             private $callback;
 
             public function __construct(callable $callback)

@@ -18,8 +18,8 @@ interface MessageClassResolverInterface
      *
      * @return string|null Message class, or `null` if the type is not registered.
      *
-     * @psalm-param non-empty-string $type
-     * @psalm-return class-string<MessageInterface>|null
+     * @param non-empty-string $type
+     * @return class-string<MessageInterface>|null
      */
     public function resolve(string $type): ?string;
 }

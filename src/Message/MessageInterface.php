@@ -7,20 +7,17 @@ namespace Yiisoft\Queue\Message;
 /**
  * Represents a queue message with a type identifier, payload data, and metadata.
  *
- * @psalm-type MessagePayload = scalar|null|array<scalar|null|array>
- * @psalm-type MessageMeta = array<string, scalar|null|array<scalar|null|array>>
+ * @phpstan-type MessagePayload = scalar|null|array<scalar|null|MessagePayload>
+ * @phpstan-type MessageMeta = array<string, MessagePayload>
  */
 interface MessageInterface
 {
     /**
      * Creates a new message instance from the given type and payload data.
      *
-     * @param string $type Message type. Must be a non-empty string.
-     * @param bool|int|float|string|array|null $payload Message payload data. Must contain only `null`, scalars (`bool`,
-     * `int`, `float`, `string`), or arrays composed of the same types recursively.
-     *
-     * @psalm-param non-empty-string $type
-     * @psalm-param MessagePayload $payload
+     * @param non-empty-string $type Message type. Must be a non-empty string.
+     * @param MessagePayload $payload Message payload data. Must contain only `null`, scalars (`bool`, `int`, `float`,
+     * `string`), or arrays composed of the same types recursively.
      *
      * @return static Instance of the called class with the given type and payload.
      */
@@ -29,41 +26,33 @@ interface MessageInterface
     /**
      * Returns message type.
      *
-     * @return string Message type. Always a non-empty string.
-     *
-     * @psalm-return non-empty-string
+     * @return non-empty-string Message type. Always a non-empty string.
      */
     public function getType(): string;
 
     /**
      * Returns payload data.
      *
-     * @return bool|int|float|string|array|null Payload data containing only `null`, scalars (`bool`, `int`, `float`,
-     * `string`), or arrays composed of the same types recursively.
-     *
-     * @psalm-return MessagePayload
+     * @return MessagePayload Payload data containing only `null`, scalars (`bool`, `int`, `float`, `string`), or arrays
+     * composed of the same types recursively.
      */
     public function getPayload(): bool|int|float|string|array|null;
 
     /**
      * Returns message metadata: timings, attempt count, metrics, etc. Keys are always strings.
      *
-     * @return array<string, bool|int|float|string|array|null> Metadata containing only `null`, scalars (`bool`, `int`,
-     * `float`, `string`), or arrays composed of the same types recursively.
-     *
-     * @psalm-return MessageMeta
+     * @return MessageMeta Metadata containing only `null`, scalars (`bool`, `int`, `float`, `string`), or arrays
+     * composed of the same types recursively.
      */
     public function getMeta(): array;
 
     /**
      * Returns a new instance with the given message metadata.
      *
-     * @param array<string, bool|int|float|string|array|null> $meta Metadata containing only `null`, scalars (`bool`,
-     * `int`, `float`, `string`), or arrays composed of the same types recursively.
+     * @param MessageMeta $meta Metadata containing only `null`, scalars (`bool`, `int`, `float`, `string`), or arrays
+     * composed of the same types recursively.
      *
      * @return static New instance with the given metadata.
-     *
-     * @psalm-param MessageMeta $meta
      */
     public function withMeta(array $meta): static;
 }

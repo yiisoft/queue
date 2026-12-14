@@ -86,7 +86,15 @@ final class QueueFactoryProvider implements QueueProducerProviderInterface, Queu
         return $this->consumerQueueNames;
     }
 
-    /** @template T of QueueProducerInterface|QueueConsumerInterface @param class-string<T> $expected @return T */
+    /**
+     * @template T of QueueProducerInterface|QueueConsumerInterface
+     *
+     * @param string|BackedEnum $queueName
+     * @param string $role
+     * @param class-string<T> $expected
+     *
+     * @return T
+     */
     private function get(string|BackedEnum $queueName, string $role, string $expected): QueueProducerInterface|QueueConsumerInterface
     {
         $queueName = StringNormalizer::normalize($queueName);
@@ -101,6 +109,7 @@ final class QueueFactoryProvider implements QueueProducerProviderInterface, Queu
             if ($result instanceof Throwable) {
                 throw $result;
             }
+            /** @var T $result */
             return $result;
         }
         try {
@@ -118,7 +127,6 @@ final class QueueFactoryProvider implements QueueProducerProviderInterface, Queu
                     $role,
                 ));
             }
-            assert($result instanceof QueueProducerInterface || $result instanceof QueueConsumerInterface);
             $this->resolved[$queueName][$role] = $result;
             return $result;
         } catch (InvalidQueueConfigException $exception) {
@@ -138,7 +146,11 @@ final class QueueFactoryProvider implements QueueProducerProviderInterface, Queu
         }
     }
 
-    /** @param array<string, mixed> $definitions @return array<string, array<string, mixed>> */
+    /**
+     * @param array<string, mixed> $definitions
+     *
+     * @return array<string, array<string, mixed>>
+     */
     private function validateRoleMaps(array $definitions): array
     {
         /** @var array<string, array<string, mixed>> $result */

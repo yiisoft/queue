@@ -56,7 +56,7 @@ final class MetaBench
     /**
      * Read metadata value from an envelope object restored from an envelope stacks of different depth
      *
-     * @psalm-param array{message: MessageInterface} $params
+     * @phpstan-param array{message: MessageInterface} $params
      */
     #[ParamProviders('provideEnvelopeStack')]
     public function benchEnvelopeReadFromStack(array $params): void
@@ -74,7 +74,7 @@ final class MetaBench
     /**
      * Create envelope stack with the given depth
      *
-     * @psalm-param array{0: int} $params
+     * @phpstan-param array{0: int} $params
      */
     #[ParamProviders('provideEnvelopeStackCounts')]
     public function benchEnvelopeStackCreation(array $params): void
@@ -88,7 +88,7 @@ final class MetaBench
     /**
      * Create a metadata array with the given elements count
      *
-     * @psalm-param array{0: int} $params
+     * @phpstan-param array{0: int} $params
      */
     #[ParamProviders('provideEnvelopeStackCounts')]
     public function benchMetaArrayCreation(array $params): void

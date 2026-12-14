@@ -24,14 +24,12 @@ final class InMemoryAdapter implements AdapterInterface
 {
     /**
      * @var MessageInterface[]
-     * @psalm-var array<int, MessageInterface>
      */
     private array $messages = [];
     private int $current = 0;
 
     /**
-     * @return MessageInterface[]
-     * @psalm-return list<MessageInterface>
+     * @return list<MessageInterface>
      */
     public function getMessagesList(): array
     {
