@@ -17,6 +17,7 @@ use Yiisoft\Queue\QueueProducerInterface;
 use Throwable;
 
 use function sprintf;
+use function is_scalar;
 
 /** Resends failures with exponentially increasing adapter-supported delay. */
 final class ExponentialDelayMiddleware implements FailureMiddlewareInterface
@@ -78,6 +79,9 @@ final class ExponentialDelayMiddleware implements FailureMiddlewareInterface
         return $this->maxAttempts > $this->getAttempts($message);
     }
 
+    /**
+     * @return array<non-empty-string, int|float>
+     */
     private function createNewMeta(MessageInterface $message): array
     {
         return [self::META_KEY_DELAY . "-$this->id" => $this->getDelay($message), self::META_KEY_ATTEMPTS . "-$this->id" => $this->getAttempts($message) + 1];
@@ -85,12 +89,16 @@ final class ExponentialDelayMiddleware implements FailureMiddlewareInterface
 
     private function getAttempts(MessageInterface $message): int
     {
-        return (int) FailureEnvelope::fromMessage($message)->getFailureMetaValue(self::META_KEY_ATTEMPTS . "-$this->id", 0);
+        $attempts = FailureEnvelope::fromMessage($message)->getFailureMetaValue(self::META_KEY_ATTEMPTS . "-$this->id", 0);
+
+        return is_scalar($attempts) ? (int) $attempts : 0;
     }
 
     private function getDelay(MessageInterface $message): float
     {
-        $original = (float) FailureEnvelope::fromMessage($message)->getFailureMetaValue(self::META_KEY_DELAY . "-$this->id", 0);
+        $delay = FailureEnvelope::fromMessage($message)->getFailureMetaValue(self::META_KEY_DELAY . "-$this->id", 0);
+        $original = is_scalar($delay) ? (float) $delay : 0.0;
+
         return min(($original <= 0 ? $this->delayInitial : $original) * $this->exponent, $this->delayMaximum);
     }
 }

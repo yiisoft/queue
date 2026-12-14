@@ -38,7 +38,7 @@ final class CallableFactory
      * @throws InvalidCallableConfigurationException Failed to create listener.
      * @throws ContainerExceptionInterface Error while retrieving the entry from container.
      *
-     * @psalm-return callable(mixed...): mixed
+     * @return callable(mixed...): mixed
      */
     public function create(mixed $definition): callable
     {
@@ -75,7 +75,7 @@ final class CallableFactory
             && array_keys($definition) === [0, 1]
             && is_string($definition[1])
         ) {
-            /** @psalm-var array{0:mixed,1:string} $definition */
+            /** @var array{0:mixed,1:string} $definition */
 
             if (is_object($definition[0])) {
                 $callable = $this->fromObjectDefinition($definition[0], $definition[1]);

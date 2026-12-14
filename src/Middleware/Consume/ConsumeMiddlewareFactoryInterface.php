@@ -14,7 +14,7 @@ interface ConsumeMiddlewareFactoryInterface
     /**
      * Create a middleware based on definition provided.
      *
-     * @param array|callable|ConsumeMiddlewareInterface|string $middlewareDefinition Middleware definition to use.
+     * @param callable|mixed[]|string|ConsumeMiddlewareInterface $middlewareDefinition Middleware definition to use.
      *
      * @return ConsumeMiddlewareInterface
      */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Middleware;
 
+use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Yiisoft\Definitions\ArrayDefinition;
 use Yiisoft\Definitions\Exception\InvalidConfigException;
@@ -15,7 +16,7 @@ use function is_string;
 /**
  * @template T of object
  *
- * @psalm-import-type ArrayDefinitionConfig from ArrayDefinition
+ * @phpstan-import-type ArrayDefinitionConfig from ArrayDefinition
  *
  * @internal
  */
@@ -36,10 +37,11 @@ abstract class MiddlewareFactory
     }
 
     /**
-     * @param callable|array|string $definition Middleware definition in one of the following formats:
+     * @param callable|mixed[]|string $definition Middleware definition in one of the following formats:
      *
      * @return T Middleware instance
      * @throws InvalidMiddlewareDefinitionException
+     * @throws ContainerExceptionInterface
      */
     protected function create(callable|array|string $definition): object
     {
@@ -95,9 +97,11 @@ abstract class MiddlewareFactory
     }
 
     /**
+     * @param mixed[] $definition
+     *
      * @throws InvalidMiddlewareDefinitionException
      *
-     * @psalm-return T|null
+     * @return T|null
      */
     private function tryGetFromArrayDefinition(array $definition): ?object
     {
@@ -105,11 +109,11 @@ abstract class MiddlewareFactory
 
         try {
             DefinitionValidator::validateArrayDefinition($definition);
-            /** @psalm-var ArrayDefinitionConfig $definition */
+            /** @var ArrayDefinitionConfig $definition */
 
             $middleware = ArrayDefinition::fromConfig($definition)->resolve($this->container);
             if (is_subclass_of($middleware, $interface)) {
-                /** @psalm-var T */
+                /** @var T */
                 return $middleware;
             }
 

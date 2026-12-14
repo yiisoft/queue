@@ -14,7 +14,7 @@ final class InvalidCallableConfigurationException extends InvalidArgumentExcepti
         return 'Invalid callable configuration.';
     }
 
-    public function getSolution(): ?string
+    public function getSolution(): string
     {
         return <<<SOLUTION
             The callable has incorrect configuration. To meet the requirements a callable should be one of:

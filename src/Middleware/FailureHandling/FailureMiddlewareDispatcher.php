@@ -18,12 +18,13 @@ final class FailureMiddlewareDispatcher
     private array $stack = [];
 
     /**
-     * @var array[][]|callable[][]|FailureMiddlewareInterface[][]|string[][]
+     * @var array<string, list<callable|mixed[]|string|FailureMiddlewareInterface>> Middleware definitions
+     * divided by pipeline names.
      */
     private readonly array $middlewareDefinitions;
 
     /**
-     * @param array[][]|callable[][]|FailureMiddlewareInterface[][]|string[][] $middlewareDefinitions
+     * @param array<string, list<callable|mixed[]|string|FailureMiddlewareInterface>> $middlewareDefinitions
      */
     public function __construct(
         private readonly FailureMiddlewareFactoryInterface $middlewareFactory,
@@ -55,7 +56,9 @@ final class FailureMiddlewareDispatcher
     }
 
     /**
-     * @psalm-return list<Closure():FailureMiddlewareInterface>
+     * @param callable|mixed[]|string|FailureMiddlewareInterface ...$definitions
+     *
+     * @return list<Closure():FailureMiddlewareInterface>
      */
     private function buildMiddlewares(array|callable|string|FailureMiddlewareInterface ...$definitions): array
     {

@@ -133,7 +133,7 @@ final class SignalLoop implements ScopedLoopInterface
         pcntl_signal_dispatch();
 
         foreach ($this->previousHandlers ?? [] as $signal => $handler) {
-            /** @psalm-var callable():void|int $handler */
+            /** @var callable():void|int $handler */
             pcntl_signal($signal, $handler);
         }
 

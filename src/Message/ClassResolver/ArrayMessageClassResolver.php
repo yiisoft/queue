@@ -22,7 +22,7 @@ final class ArrayMessageClassResolver implements MessageClassResolverInterface
      * ]
      * ```
      *
-     * @psalm-param array<string, class-string<MessageInterface>> $map
+     * @param array<string, class-string<MessageInterface>> $map
      */
     public function __construct(
         private readonly array $map = [],

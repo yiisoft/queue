@@ -72,7 +72,9 @@ final class ConsumeCommand extends Command
         $queueNames = $input->getArgument('queue');
         $once = (bool) $input->getOption('once');
         $all = (bool) $input->getOption('all');
+        /** @var string|null $limit */
         $limit = $input->getOption('limit');
+        /** @var string|null $pauseSeconds */
         $pauseSeconds = $input->getOption('pause');
 
         if (!$once && !$all && $limit !== null) {
@@ -145,7 +147,7 @@ final class ConsumeCommand extends Command
                 }
 
                 if (!$hasMessages && $this->loop->canContinue()) {
-                    /** @psalm-var 0|positive-int $pauseSeconds */
+                    /** @var 0|positive-int $pauseSeconds */
                     sleep($pauseSeconds);
                 }
             }
