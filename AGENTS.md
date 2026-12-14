@@ -26,6 +26,6 @@ make <target> [VARIABLE=value ...]
 | `make phpunit` | Run PHPUnit tests |
 | `make coverage` | Generate HTML coverage report to `runtime/coverage/` |
 | `make infection` | Run mutation testing with Infection (alias: `make mutation`) |
-| `make psalm` | Run Psalm static analysis |
+| `make phpstan` | Run PHPStan static analysis |
 | `make php-cs-fixer` | Fix code style with PHP-CS-Fixer (alias: `make cs-fix`) |
 | `make composer` | Run Composer |

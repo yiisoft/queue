@@ -9,24 +9,25 @@ use LogicException;
 /**
  * @template TMeta of MessageMeta
  *
- * @psalm-import-type MessageMeta from MessageInterface
+ * @phpstan-import-type MessageMeta from MessageInterface
  */
 abstract class Envelope implements MessageInterface
 {
     /**
-     * @psalm-var TMeta
+     * @var TMeta
      */
     protected readonly array $meta;
 
     private readonly MessageInterface $message;
 
     /**
-     * @psalm-param TMeta $meta
+     * @param TMeta $meta
      */
     public function __construct(MessageInterface $message, array $meta)
     {
-        /** @var TMeta */
-        $this->meta = array_merge($message->getMeta(), $meta);
+        /** @var TMeta $mergedMeta */
+        $mergedMeta = array_merge($message->getMeta(), $meta);
+        $this->meta = $mergedMeta;
 
         while ($message instanceof self) {
             $message = $message->getMessage();
@@ -69,7 +70,7 @@ abstract class Envelope implements MessageInterface
     }
 
     /**
-     * @psalm-return TMeta
+     * @return TMeta
      */
     final public function getMeta(): array
     {

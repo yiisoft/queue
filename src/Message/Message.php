@@ -7,12 +7,12 @@ namespace Yiisoft\Queue\Message;
 /**
  * Base implementation of {@see MessageInterface} providing metadata storage.
  *
- * @psalm-import-type MessageMeta from MessageInterface
+ * @phpstan-import-type MessageMeta from MessageInterface
  */
 abstract class Message implements MessageInterface
 {
     /**
-     * @psalm-var MessageMeta
+     * @var MessageMeta
      */
     private array $meta = [];
 

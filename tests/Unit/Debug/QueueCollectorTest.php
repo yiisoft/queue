@@ -22,7 +22,6 @@ final class QueueCollectorTest extends AbstractCollectorTestCase
 
     /**
      * @param QueueCollector $collector
-     * @psalm-suppress MoreSpecificImplementedParamType
      */
     protected function collectTestData(CollectorInterface $collector): void
     {

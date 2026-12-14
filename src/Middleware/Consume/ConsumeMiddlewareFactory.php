@@ -15,7 +15,7 @@ use Yiisoft\Queue\Middleware\MiddlewareFactory;
 final class ConsumeMiddlewareFactory extends MiddlewareFactory implements ConsumeMiddlewareFactoryInterface
 {
     /**
-     * @param ConsumeMiddlewareInterface|callable|array|string $middlewareDefinition Middleware definition in one of
+     * @param ConsumeMiddlewareInterface|callable|mixed[]|string $middlewareDefinition Middleware definition in one of
      * the following formats:
      *
      * - A middleware object.
@@ -59,6 +59,9 @@ final class ConsumeMiddlewareFactory extends MiddlewareFactory implements Consum
     protected function wrapMiddleware(callable $callback): ConsumeMiddlewareInterface
     {
         return new class ($callback) implements ConsumeMiddlewareInterface {
+            /**
+             * @var callable
+             */
             private $callback;
 
             public function __construct(callable $callback)

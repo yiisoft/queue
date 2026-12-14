@@ -14,7 +14,7 @@ interface FailureMiddlewareFactoryInterface
     /**
      * Create a middleware based on definition provided.
      *
-     * @param array|callable|FailureMiddlewareInterface|string $middlewareDefinition Middleware definition to use.
+     * @param callable|mixed[]|string|FailureMiddlewareInterface $middlewareDefinition Middleware definition to use.
      *
      * @return FailureMiddlewareInterface
      */

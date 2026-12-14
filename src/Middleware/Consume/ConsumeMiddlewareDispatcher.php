@@ -18,10 +18,13 @@ final class ConsumeMiddlewareDispatcher
     private array $stack = [];
 
     /**
-     * @var array[]|callable[]|ConsumeMiddlewareInterface[]|string[]
+     * @var array<array-key, callable|mixed[]|string|ConsumeMiddlewareInterface>
      */
     private readonly array $middlewareDefinitions;
 
+    /**
+     * @param callable|mixed[]|string|ConsumeMiddlewareInterface ...$middlewareDefinitions
+     */
     public function __construct(
         private readonly ConsumeMiddlewareFactoryInterface $middlewareFactory,
         array|callable|string|ConsumeMiddlewareInterface ...$middlewareDefinitions,
@@ -48,7 +51,7 @@ final class ConsumeMiddlewareDispatcher
     }
 
     /**
-     * @psalm-return list<Closure():ConsumeMiddlewareInterface>
+     * @return list<Closure():ConsumeMiddlewareInterface>
      */
     private function buildMiddlewares(): array
     {

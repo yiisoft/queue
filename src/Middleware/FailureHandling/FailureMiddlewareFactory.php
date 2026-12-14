@@ -17,7 +17,7 @@ use Yiisoft\Queue\Middleware\MiddlewareFactory;
 final class FailureMiddlewareFactory extends MiddlewareFactory implements FailureMiddlewareFactoryInterface
 {
     /**
-     * @param array|callable|FailureMiddlewareInterface|string $middlewareDefinition Middleware definition in one of
+     * @param FailureMiddlewareInterface|callable|mixed[]|string $middlewareDefinition Middleware definition in one of
      * the following formats:
      *
      * - A middleware object.
@@ -63,6 +63,9 @@ final class FailureMiddlewareFactory extends MiddlewareFactory implements Failur
     protected function wrapMiddleware(callable $callback): FailureMiddlewareInterface
     {
         return new class ($callback) implements FailureMiddlewareInterface {
+            /**
+             * @var callable
+             */
             private $callback;
 
             public function __construct(callable $callback)

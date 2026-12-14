@@ -33,8 +33,8 @@ mutation: infection
 infection: ## [infection] Run mutation testing with Infection.
 	$(RUN) ./vendor/bin/infection --threads=max --ignore-msi-with-no-mutations --only-covered
 
-psalm: ## Run Psalm static analysis: `make psalm ARGS="--show-info=true"`
-	$(RUN) ./vendor/bin/psalm $(if $(ARGS),$(ARGS),--php-version=$(PHP_VERSION))
+phpstan: ## Run PHPStan static analysis: `make phpstan ARGS="--..."`
+	$(RUN) ./vendor/bin/phpstan analyse $(if $(ARGS),$(ARGS),--memory-limit=1G)
 
 cs-fix: php-cs-fixer
 php-cs-fixer: ## [cs-fix] Fix code style with PHP-CS-Fixer: `make php-cs-fixer ARGS="--dry-run"`
