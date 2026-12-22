@@ -16,7 +16,7 @@ final class QueueCollector implements SummaryCollectorInterface
     use CollectorTrait;
 
     /**
-     * @var array<string, list<array{message: MessageInterface, line: string}>>
+     * @var list<array{message: MessageInterface, line: string}>[]
      */
     private array $pushes = [];
 
@@ -26,15 +26,15 @@ final class QueueCollector implements SummaryCollectorInterface
     private array $statuses = [];
 
     /**
-     * @var array<string, list<MessageInterface>>
+     * @var list<MessageInterface>[]
      */
     private array $processingMessages = [];
 
     /**
      * @return array{
-     *     pushes: array<string, list<array{message: MessageInterface, line: string}>>,
+     *     pushes: list<array{message: MessageInterface, line: string}>[],
      *     statuses: list<array{id: string, status: string, line: string}>,
-     *     processingMessages: array<string, list<MessageInterface>>
+     *     processingMessages: list<MessageInterface>[]
      * }|array{}
      */
     public function getCollected(): array

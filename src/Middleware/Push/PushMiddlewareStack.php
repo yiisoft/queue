@@ -21,10 +21,8 @@ final class PushMiddlewareStack implements PushHandlerInterface
     private ?PushHandlerInterface $stack = null;
 
     /**
-     * @param Closure[] $middlewares Middlewares.
+     * @param list<Closure():PushMiddlewareInterface> $middlewares Middlewares.
      * @param PushHandlerInterface $finalHandler Handler invoked after all middlewares are processed.
-     *
-     * @param list<Closure():PushMiddlewareInterface> $middlewares
      */
     public function __construct(
         private readonly array $middlewares,

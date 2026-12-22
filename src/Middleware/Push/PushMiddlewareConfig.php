@@ -11,7 +11,8 @@ namespace Yiisoft\Queue\Middleware\Push;
 final class PushMiddlewareConfig
 {
     /**
-     * @param PushMiddlewareFactoryInterface<mixed> $middlewareFactory Factory used to instantiate middleware from definitions.
+     * @param PushMiddlewareFactoryInterface $middlewareFactory
+     * Factory used to instantiate middleware from definitions.
      * @param mixed[] $commonMiddlewareDefinitions Middleware definitions.
      */
     public function __construct(

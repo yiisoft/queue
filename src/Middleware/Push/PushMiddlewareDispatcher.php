@@ -20,7 +20,8 @@ final class PushMiddlewareDispatcher
     private ?PushMiddlewareStack $stack = null;
 
     /**
-     * @param PushMiddlewareFactoryInterface<mixed> $middlewareFactory Factory used to instantiate middleware.
+     * @param PushMiddlewareFactoryInterface $middlewareFactory
+     * Factory used to instantiate middleware.
      * @param mixed[] $middlewareDefinitions Middleware definitions.
      * @param PushHandlerInterface $finalHandler Handler invoked after all middlewares are processed.
      */

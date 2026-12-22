@@ -58,9 +58,11 @@ final class FailureEnvelope extends Envelope
     }
 
     /**
-     * @param MessagePayload $default
+     * @template TDefault
      *
-     * @return MessagePayload
+     * @param TDefault $default
+     *
+     * @return MessagePayload|TDefault
      */
     public function getFailureMetaValue(string $key, mixed $default = null): mixed
     {
@@ -82,8 +84,8 @@ final class FailureEnvelope extends Envelope
     {
         $meta = $message->getMeta();
         if (array_key_exists(self::META_FAILURE, $meta)) {
-            /** @var FailureMeta $result */
             $result = $meta[self::META_FAILURE];
+            /** @var FailureMeta $result */
             return is_array($result) ? $result : [];
         }
         return [];

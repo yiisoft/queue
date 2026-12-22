@@ -45,9 +45,7 @@ final class HandlerResolver
     /**
      * Get a handler for the given message type.
      *
-     * @param string $messageType Message type. Must be a non-empty string.
-     *
-     * @param non-empty-string $messageType
+     * @param non-empty-string $messageType Message type. Must be a non-empty string.
      *
      * @throws HandlerNotFoundException If no handler exists for the message type.
      * @throws InvalidHandlerConfigurationException If the handler definition is configured incorrectly.
