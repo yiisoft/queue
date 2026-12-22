@@ -14,12 +14,9 @@ interface MessageClassResolverInterface
     /**
      * Returns the message class for the given type, or `null` if the type is not registered.
      *
-     * @param string $type Message type. Must be a non-empty string.
+     * @param non-empty-string $type Message type. Must be a non-empty string.
      *
-     * @return string|null Message class, or `null` if the type is not registered.
-     *
-     * @param non-empty-string $type
-     * @return class-string<MessageInterface>|null
+     * @return class-string<MessageInterface>|null Message class, or `null` if the type is not registered.
      */
     public function resolve(string $type): ?string;
 }

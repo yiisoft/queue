@@ -17,10 +17,8 @@ final class FailureMiddlewareStack implements FailureHandlerInterface
     private ?FailureHandlerInterface $stack = null;
 
     /**
-     * @param Closure[] $middlewares Middlewares.
+     * @param list<Closure():FailureMiddlewareInterface> $middlewares Middlewares.
      * @param FailureHandlerInterface $finalHandler Handler invoked after all middlewares are processed.
-     *
-     * @param list<Closure():FailureMiddlewareInterface> $middlewares
      */
     public function __construct(
         private readonly array $middlewares,

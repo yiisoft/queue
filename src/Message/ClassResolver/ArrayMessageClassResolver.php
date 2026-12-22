@@ -12,8 +12,8 @@ use Yiisoft\Queue\Message\MessageInterface;
 final class ArrayMessageClassResolver implements MessageClassResolverInterface
 {
     /**
-     * @param array $map Map of message type to message class, where keys are message types and values are
-     * fully-qualified class names implementing {@see MessageInterface}. For example:
+     * @param array<string, class-string<MessageInterface>> $map Map of message type to message class, where keys are
+     * message types and values are fully-qualified class names implementing {@see MessageInterface}. For example:
      *
      * ```php
      * [
@@ -21,8 +21,6 @@ final class ArrayMessageClassResolver implements MessageClassResolverInterface
      *     'send_email' => SendEmailMessage::class,
      * ]
      * ```
-     *
-     * @param array<string, class-string<MessageInterface>> $map
      */
     public function __construct(
         private readonly array $map = [],

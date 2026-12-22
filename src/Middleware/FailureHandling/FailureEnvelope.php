@@ -35,15 +35,15 @@ final class FailureEnvelope extends Envelope
      */
     public function __construct(MessageInterface $message, array $failureMeta = [])
     {
-        /** @var FailureMeta $mergedFailureMeta */
-        $mergedFailureMeta = $failureMeta === []
+        /** @phpstan-ignore assign.propertyType */
+        $this->failureMeta = $failureMeta === []
             ? self::getFailureMetaFromMessage($message)
             : ArrayHelper::merge(
                 self::getFailureMetaFromMessage($message),
                 $failureMeta,
             );
-        $this->failureMeta = $mergedFailureMeta;
 
+        /** @phpstan-ignore argument.type */
         parent::__construct($message, [
             self::META_FAILURE => $this->failureMeta,
         ]);
@@ -57,6 +57,13 @@ final class FailureEnvelope extends Envelope
         return $this->failureMeta;
     }
 
+    /**
+     * @template TDefault
+     *
+     * @param TDefault $default
+     *
+     * @return MessagePayload|TDefault
+     */
     public function getFailureMetaValue(string $key, mixed $default = null): mixed
     {
         return $this->failureMeta[$key] ?? $default;
@@ -76,12 +83,11 @@ final class FailureEnvelope extends Envelope
     private static function getFailureMetaFromMessage(MessageInterface $message): array
     {
         $meta = $message->getMeta();
-        if (array_key_exists(self::META_FAILURE, $meta) && is_array($meta[self::META_FAILURE])) {
-            /** @var FailureMeta $failureMeta */
-            $failureMeta = $meta[self::META_FAILURE];
-            return $failureMeta;
+        if (array_key_exists(self::META_FAILURE, $meta)) {
+            $result = $meta[self::META_FAILURE];
+            /** @var FailureMeta $result */
+            return is_array($result) ? $result : [];
         }
-
         return [];
     }
 }

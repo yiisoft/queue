@@ -14,7 +14,7 @@ use Yiisoft\Queue\Message\MessageInterface;
 final class CallableHandler implements HandlerInterface
 {
     /**
-     * @param callable(MessageInterface): mixed $handler Callable invoked to handle a message.
+     * @param callable(MessageInterface): void $handler Callable invoked to handle a message.
      */
     public function __construct(
         private readonly mixed $handler,

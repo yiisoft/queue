@@ -16,7 +16,7 @@ use function is_string;
  * Creates a middleware based on the definition provided.
  *
  * @template-extends MiddlewareFactory<PushMiddlewareInterface>
- * @template-implements PushMiddlewareFactoryInterface<PushMiddlewareInterface|array|callable|string>
+ * @template-implements PushMiddlewareFactoryInterface<PushMiddlewareInterface|mixed[]|callable|string>
  */
 final class PushMiddlewareFactory extends MiddlewareFactory implements PushMiddlewareFactoryInterface
 {

@@ -17,10 +17,8 @@ final class ConsumeMiddlewareStack implements ConsumeHandlerInterface
     private ?ConsumeHandlerInterface $stack = null;
 
     /**
-     * @param Closure[] $middlewares Middlewares.
+     * @param list<Closure():ConsumeMiddlewareInterface> $middlewares Middlewares.
      * @param ConsumeHandlerInterface $finalHandler Handler invoked after all middlewares are processed.
-     *
-     * @param list<Closure():ConsumeMiddlewareInterface> $middlewares
      */
     public function __construct(
         private readonly array $middlewares,
