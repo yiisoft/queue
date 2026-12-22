@@ -33,6 +33,6 @@ final class DelayEnvelope extends Envelope
 
     public function getDelaySeconds(): float
     {
-        return $this->meta[self::META_DELAY_SECONDS];
+        return $this->getMeta()[self::META_DELAY_SECONDS];
     }
 }

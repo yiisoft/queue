@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Message;
 
+use LogicException;
+
 /**
  * Base class for envelopes that add or read metadata of a message.
  *
@@ -18,11 +20,21 @@ namespace Yiisoft\Queue\Message;
 abstract class Envelope
 {
     /**
+     * @var Envelope<*>|MessageInterface
+     */
+    private Envelope|MessageInterface $originalMessage;
+
+    /**
      * @var TMeta
      */
-    protected readonly array $meta;
+    private array $originalMeta;
 
-    private readonly MessageInterface $message;
+    private ?MessageInterface $message = null;
+
+    /**
+     * @var TMeta|null
+     */
+    private ?array $meta = null;
 
     /**
      * @param Envelope<*>|MessageInterface $message
@@ -30,11 +42,8 @@ abstract class Envelope
      */
     public function __construct(Envelope|MessageInterface $message, array $meta)
     {
-        $message = self::normalizeMessage($message);
-        /** @var TMeta $mergedMeta */
-        $mergedMeta = array_merge($message->getMeta(), $meta);
-        $this->meta = $mergedMeta;
-        $this->message = $message->withMeta($mergedMeta);
+        $this->originalMessage = $message;
+        $this->originalMeta = $meta;
     }
 
     /**
@@ -51,7 +60,7 @@ abstract class Envelope
      */
     final public function toMessage(): MessageInterface
     {
-        return $this->message;
+        return $this->normalize();
     }
 
     /**
@@ -61,7 +70,7 @@ abstract class Envelope
      */
     final public function getType(): string
     {
-        return $this->message->getType();
+        return $this->normalize()->getType();
     }
 
     /**
@@ -71,7 +80,7 @@ abstract class Envelope
      */
     final public function getPayload(): bool|int|float|string|array|null
     {
-        return $this->message->getPayload();
+        return $this->normalize()->getPayload();
     }
 
     /**
@@ -81,6 +90,9 @@ abstract class Envelope
      */
     final public function getMeta(): array
     {
+        if ($this->meta === null) {
+            $this->normalize();
+        }
         return $this->meta;
     }
 
@@ -92,5 +104,26 @@ abstract class Envelope
     final public static function normalizeMessage(Envelope|MessageInterface $message): MessageInterface
     {
         return $message instanceof Envelope ? $message->toMessage() : $message;
+    }
+
+    /**
+     * @phpstan-assert !null $this->message
+     * @phpstan-assert !null $this->meta
+     */
+    private function normalize(): MessageInterface
+    {
+        if ($this->message !== null) {
+            return $this->message;
+        }
+
+        $message = self::normalizeMessage($this->originalMessage);
+
+        /** @var TMeta $mergedMeta */
+        $mergedMeta = array_merge($message->getMeta(), $this->originalMeta);
+
+        $this->meta = $mergedMeta;
+        $this->message = $message->withMeta($mergedMeta);
+
+        return $this->message;
     }
 }
