@@ -35,15 +35,15 @@ final class FailureEnvelope extends Envelope
      */
     public function __construct(MessageInterface $message, array $failureMeta = [])
     {
-        /** @var FailureMeta $mergedFailureMeta */
-        $mergedFailureMeta = $failureMeta === []
+        /** @phpstan-ignore assign.propertyType */
+        $this->failureMeta = $failureMeta === []
             ? self::getFailureMetaFromMessage($message)
             : ArrayHelper::merge(
                 self::getFailureMetaFromMessage($message),
                 $failureMeta,
             );
-        $this->failureMeta = $mergedFailureMeta;
 
+        /** @phpstan-ignore argument.type */
         parent::__construct($message, [
             self::META_FAILURE => $this->failureMeta,
         ]);
