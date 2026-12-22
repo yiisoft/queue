@@ -279,9 +279,8 @@ public function handle(MessageInterface $message): void
 
 ### Envelope depth costs nothing at read time
 
-[Envelopes](envelopes.md) do not nest at runtime: each one merges its metadata into the wrapped message's metadata
-and keeps the innermost message, so `getMeta()`, `getType()` and `getPayload()` cost the same whatever the wrapping
-looked like.
+[Envelopes](envelopes.md) are flattened: each envelope merges its metadata into a single message, and `toMessage()`
+returns that message, so `getMeta()`, `getType()` and `getPayload()` cost the same whatever the wrapping looked like.
 
 What each wrap does cost is one metadata merge when it is constructed, which is negligible next to any handler doing
 real work. Wrap as many times as the code reads best — see

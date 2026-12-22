@@ -11,7 +11,7 @@ Status tracking support depends on the adapter. If an adapter doesn't support st
 
 ## Getting a message ID
 
-`QueueProducerInterface::push()` returns a `MessageInterface`. When the adapter supports IDs, the returned message is typically wrapped into an `IdEnvelope`, which stores the ID in message metadata.
+`QueueProducerInterface::push()` returns a `MessageInterface`. When the adapter supports IDs, the returned message carries the ID in its metadata under the `IdEnvelope::META_ID` key.
 
 To read the ID:
 

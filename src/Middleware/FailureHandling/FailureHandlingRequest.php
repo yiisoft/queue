@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Yiisoft\Queue\Middleware\FailureHandling;
 
 use Throwable;
+use Yiisoft\Queue\Message\Envelope;
 use Yiisoft\Queue\Message\MessageInterface;
 
+/**
+ * Request passed through the failure handling middleware pipeline.
+ */
 final class FailureHandlingRequest
 {
     public function __construct(
@@ -31,10 +35,17 @@ final class FailureHandlingRequest
         return $this->queueName;
     }
 
-    public function withMessage(MessageInterface $message): self
+    /**
+     * Returns a new request with the given message or envelope.
+     *
+     * An envelope is converted to a message with its metadata merged.
+     *
+     * @param Envelope<*>|MessageInterface $message The message or envelope to use.
+     */
+    public function withMessage(Envelope|MessageInterface $message): self
     {
         $instance = clone $this;
-        $instance->message = $message;
+        $instance->message = Envelope::normalizeMessage($message);
         return $instance;
     }
 

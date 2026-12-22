@@ -7,6 +7,7 @@ namespace Yiisoft\Queue;
 use BackedEnum;
 use Psr\Log\LoggerInterface;
 use Yiisoft\Queue\Adapter\AdapterInterface;
+use Yiisoft\Queue\Message\Envelope;
 use Yiisoft\Queue\Message\IdEnvelope;
 use Yiisoft\Queue\Message\MessageInterface;
 use Yiisoft\Queue\Middleware\Push\AdapterPushHandler;
@@ -44,8 +45,10 @@ final class AsyncQueueProducer implements QueueProducerInterface
         return $this->queueName;
     }
 
-    public function push(MessageInterface $message): MessageInterface
+    public function push(Envelope|MessageInterface $message): MessageInterface
     {
+        $message = Envelope::normalizeMessage($message);
+
         $this->logger->debug(
             'Preparing to push message with message type "{messageType}".',
             ['messageType' => $message->getType()],

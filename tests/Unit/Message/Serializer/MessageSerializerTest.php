@@ -120,9 +120,9 @@ final class MessageSerializerTest extends TestCase
         );
     }
 
-    public function testSerializeEnvelopeStack(): void
+    public function testSerializeMessageWithEnvelopeMeta(): void
     {
-        $message = new IdEnvelope(new GenericMessage('handler', 'test'), 'test-id');
+        $message = (new IdEnvelope(new GenericMessage('handler', 'test'), 'test-id'))->toMessage();
         $serializer = $this->createSerializer();
 
         $json = $serializer->serialize($message);
@@ -152,7 +152,7 @@ final class MessageSerializerTest extends TestCase
 
     public function testRestoreOriginalMessageClassWithEnvelope(): void
     {
-        $message = new IdEnvelope(new TestMessage(), 1);
+        $message = (new IdEnvelope(new TestMessage(), 1))->toMessage();
         $serializer = $this->createSerializer(['test' => TestMessage::class]);
 
         $restored = $serializer->unserialize($serializer->serialize($message));

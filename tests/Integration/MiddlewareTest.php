@@ -10,6 +10,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Yiisoft\Test\Support\Container\SimpleContainer;
 use Yiisoft\Test\Support\Log\SimpleLogger;
+use Yiisoft\Queue\Message\Envelope;
 use Yiisoft\Queue\Message\GenericMessage;
 use Yiisoft\Queue\Message\MessageInterface;
 use Yiisoft\Queue\Middleware\Consume\ConsumeMiddlewareDispatcher;
@@ -121,7 +122,7 @@ final class MiddlewareTest extends TestCase
         $this->expectExceptionObject($exception);
 
         $message = new GenericMessage('simple', null);
-        $queueCallback = static fn(MessageInterface $message): MessageInterface => $message;
+        $queueCallback = static fn(Envelope|MessageInterface $message): MessageInterface => Envelope::normalizeMessage($message);
         $queue = $this->createMock(QueueProducerInterface::class);
         $container = new SimpleContainer([SendAgainMiddleware::class => new SendAgainMiddleware('test-container', 1, $queue)]);
 

@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Yiisoft\Test\Support\Container\SimpleContainer;
 use Yiisoft\Queue\Adapter\AdapterInterface;
+use Yiisoft\Queue\Message\Envelope;
 use Yiisoft\Queue\Message\GenericMessage;
 use Yiisoft\Queue\Message\MessageInterface;
 use Yiisoft\Queue\Middleware\InvalidMiddlewareDefinitionException;
@@ -185,9 +186,9 @@ final class MiddlewareFactoryTest extends TestCase
     private function getRequestHandler(): PushHandlerInterface
     {
         return new class implements PushHandlerInterface {
-            public function handlePush(MessageInterface $message): MessageInterface
+            public function handlePush(Envelope|MessageInterface $message): MessageInterface
             {
-                return $message;
+                return Envelope::normalizeMessage($message);
             }
         };
     }

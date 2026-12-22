@@ -8,6 +8,7 @@ use Exception;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
+use Yiisoft\Queue\Message\Envelope;
 use Yiisoft\Queue\Message\GenericMessage;
 use Yiisoft\Queue\Message\MessageInterface;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureEnvelope;
@@ -74,7 +75,7 @@ final class SendAgainMiddlewareTest extends TestCase
                 true,
                 [],
                 [
-                    self::KEY_EXPONENTIAL_DELAY => self::EXPONENTIAL_STRATEGY_DELAY_INITIAL * self::EXPONENTIAL_STRATEGY_EXPONENT,
+                    self::KEY_EXPONENTIAL_DELAY => self::EXPONENTIAL_STRATEGY_DELAY_INITIAL,
                     self::KEY_EXPONENTIAL_ATTEMPTS => 1,
                 ],
             ],
@@ -173,7 +174,11 @@ final class SendAgainMiddlewareTest extends TestCase
     {
         $message = new GenericMessage('test', null);
         $producer = $this->createMock(QueueProducerInterface::class);
-        $producer->expects(self::once())->method('push')->willReturnArgument(0);
+        $producer->expects(self::once())
+            ->method('push')
+            ->willReturnCallback(
+                static fn(Envelope|MessageInterface $message): MessageInterface => Envelope::normalizeMessage($message),
+            );
         $provider = $this->createMock(QueueProducerProviderInterface::class);
         $provider->expects(self::once())
             ->method('getProducer')
@@ -262,7 +267,8 @@ final class SendAgainMiddlewareTest extends TestCase
 
     private function getPreparedQueue(array $metaResult, bool $suites): QueueProducerInterface
     {
-        $queueAssertion = static function (MessageInterface $message) use ($metaResult): MessageInterface {
+        $queueAssertion = static function (Envelope|MessageInterface $message) use ($metaResult): MessageInterface {
+            $message = Envelope::normalizeMessage($message);
             Assert::assertEquals($metaResult, $message->getMeta()[FailureEnvelope::META_FAILURE] ?? []);
 
             return $message;

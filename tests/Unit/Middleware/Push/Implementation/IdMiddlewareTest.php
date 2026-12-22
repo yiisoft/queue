@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Yiisoft\Queue\Tests\Unit\Middleware\Push\Implementation;
 
 use PHPUnit\Framework\TestCase;
-use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\Envelope;
 use Yiisoft\Queue\Message\GenericMessage;
+use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\MessageInterface;
 use Yiisoft\Queue\Middleware\Push\Implementation\IdMiddleware;
 use Yiisoft\Queue\Middleware\Push\PushHandlerInterface;
 
@@ -19,7 +21,9 @@ final class IdMiddlewareTest extends TestCase
 
         $handler->expects($this->once())
             ->method('handlePush')
-            ->willReturnArgument(0);
+            ->willReturnCallback(
+                static fn(Envelope|MessageInterface $message): MessageInterface => Envelope::normalizeMessage($message),
+            );
 
         $middleware = new IdMiddleware();
         $result = $middleware->processPush($message, $handler);
@@ -38,12 +42,15 @@ final class IdMiddlewareTest extends TestCase
 
         $handler->expects($this->once())
             ->method('handlePush')
-            ->willReturnArgument(0);
+            ->willReturnCallback(
+                static fn(Envelope|MessageInterface $message): MessageInterface => Envelope::normalizeMessage($message),
+            );
 
         $middleware = new IdMiddleware();
         $result = $middleware->processPush($message, $handler);
 
-        $this->assertInstanceOf(IdEnvelope::class, $result);
+        $this->assertInstanceOf(GenericMessage::class, $result);
+        $this->assertNotInstanceOf(IdEnvelope::class, $result);
         $this->assertNotSame($message, $result);
         $this->assertNotEmpty($result->getMeta()[IdEnvelope::META_ID] ?? null);
         $this->assertSame($message->getPayload(), $result->getPayload());
@@ -57,12 +64,15 @@ final class IdMiddlewareTest extends TestCase
 
         $handler->expects($this->once())
             ->method('handlePush')
-            ->willReturnArgument(0);
+            ->willReturnCallback(
+                static fn(Envelope|MessageInterface $message): MessageInterface => Envelope::normalizeMessage($message),
+            );
 
         $middleware = new IdMiddleware();
         $result = $middleware->processPush($message, $handler);
 
-        $this->assertInstanceOf(IdEnvelope::class, $result);
+        $this->assertInstanceOf(GenericMessage::class, $result);
+        $this->assertNotInstanceOf(IdEnvelope::class, $result);
         $this->assertNotSame($message, $result);
         $this->assertNotEmpty($result->getMeta()[IdEnvelope::META_ID] ?? null);
         $this->assertNotSame('', $result->getMeta()[IdEnvelope::META_ID]);

@@ -33,7 +33,7 @@ final class FailureEnvelope extends Envelope
     /**
      * @param FailureMeta $failureMeta
      */
-    public function __construct(MessageInterface $message, array $failureMeta = [])
+    public function __construct(Envelope|MessageInterface $message, array $failureMeta = [])
     {
         /** @phpstan-ignore assign.propertyType */
         $this->failureMeta = $failureMeta === []
@@ -69,18 +69,17 @@ final class FailureEnvelope extends Envelope
         return $this->failureMeta[$key] ?? $default;
     }
 
-    public static function fromMessage(MessageInterface $message): static
+    public static function fromMessage(Envelope|MessageInterface $message): static
     {
-        return new self(
-            $message,
-            self::getFailureMetaFromMessage($message),
-        );
+        return new self($message);
     }
 
     /**
+     * @param Envelope<*>|MessageInterface $message
+     *
      * @return FailureMeta
      */
-    private static function getFailureMetaFromMessage(MessageInterface $message): array
+    private static function getFailureMetaFromMessage(Envelope|MessageInterface $message): array
     {
         $meta = $message->getMeta();
         if (array_key_exists(self::META_FAILURE, $meta)) {

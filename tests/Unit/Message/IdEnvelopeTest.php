@@ -17,8 +17,11 @@ final class IdEnvelopeTest extends TestCase
         $id = 'test-id';
 
         $envelope = new IdEnvelope($message, $id);
+        $envelopeMessage = $envelope->toMessage();
 
-        $this->assertSame($message, $envelope->getMessage());
+        $this->assertInstanceOf(GenericMessage::class, $envelopeMessage);
+        $this->assertSame($message->getPayload(), $envelope->getPayload());
+        $this->assertSame($id, $envelope->getMeta()[IdEnvelope::META_ID]);
         $this->assertSame($id, $envelope->getId());
     }
 
@@ -49,6 +52,27 @@ final class IdEnvelopeTest extends TestCase
         $envelope = IdEnvelope::fromMessage($message);
 
         $this->assertNull($envelope->getId());
+    }
+
+    public function testConstructorAcceptsEnvelope(): void
+    {
+        $message = $this->createMessage();
+        $inner = new IdEnvelope($message, 'first-id');
+
+        $outer = new IdEnvelope($inner, 'second-id');
+
+        $this->assertSame('second-id', $outer->getId());
+        $this->assertSame('second-id', $outer->getMeta()[IdEnvelope::META_ID]);
+    }
+
+    public function testFromMessageAcceptsEnvelope(): void
+    {
+        $message = $this->createMessage();
+        $envelope = new IdEnvelope($message, 'test-id');
+
+        $restored = IdEnvelope::fromMessage($envelope);
+
+        $this->assertSame('test-id', $restored->getId());
     }
 
     public function testFromMessageWithInvalidIdType(): void
