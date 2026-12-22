@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Message;
 
-use LogicException;
-
 /**
  * Base class for envelopes that add or read metadata of a message.
  *
