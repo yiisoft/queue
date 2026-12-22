@@ -26,26 +26,20 @@ final class FailureEnvelope extends Envelope
     public const META_FAILURE = 'yii-failure';
 
     /**
-     * @var FailureMeta
-     */
-    private array $failureMeta;
-
-    /**
      * @param FailureMeta $failureMeta
      */
     public function __construct(Envelope|MessageInterface $message, array $failureMeta = [])
     {
-        /** @phpstan-ignore assign.propertyType */
-        $this->failureMeta = $failureMeta === []
+        /** @var FailureMeta $failureMeta */
+        $failureMeta = $failureMeta === []
             ? self::getFailureMetaFromMessage($message)
             : ArrayHelper::merge(
                 self::getFailureMetaFromMessage($message),
                 $failureMeta,
             );
 
-        /** @phpstan-ignore argument.type */
         parent::__construct($message, [
-            self::META_FAILURE => $this->failureMeta,
+            self::META_FAILURE => $failureMeta,
         ]);
     }
 
@@ -54,7 +48,7 @@ final class FailureEnvelope extends Envelope
      */
     public function getFailureMeta(): array
     {
-        return $this->failureMeta;
+        return $this->meta[self::META_FAILURE];
     }
 
     /**
@@ -66,7 +60,7 @@ final class FailureEnvelope extends Envelope
      */
     public function getFailureMetaValue(string $key, mixed $default = null): mixed
     {
-        return $this->failureMeta[$key] ?? $default;
+        return $this->meta[self::META_FAILURE][$key] ?? $default;
     }
 
     public static function fromMessage(Envelope|MessageInterface $message): static
@@ -81,6 +75,10 @@ final class FailureEnvelope extends Envelope
      */
     private static function getFailureMetaFromMessage(Envelope|MessageInterface $message): array
     {
+        if ($message instanceof self) {
+            return $message->getFailureMeta();
+        }
+
         $meta = $message->getMeta();
         if (array_key_exists(self::META_FAILURE, $meta)) {
             $result = $meta[self::META_FAILURE];

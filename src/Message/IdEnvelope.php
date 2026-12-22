@@ -49,6 +49,6 @@ final class IdEnvelope extends Envelope
      */
     public function getId(): string|int|null
     {
-        return $this->getMeta()[self::META_ID];
+        return $this->meta[self::META_ID];
     }
 }

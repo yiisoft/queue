@@ -17,32 +17,21 @@ namespace Yiisoft\Queue\Message;
  */
 abstract class Envelope
 {
-    /**
-     * @var Envelope<*>|MessageInterface
-     */
-    private Envelope|MessageInterface $originalMessage;
-
-    /**
-     * @var TMeta
-     */
-    private array $originalMeta;
-
-    private ?MessageInterface $message = null;
+    private ?MessageInterface $normalizedMessage = null;
 
     /**
      * @var TMeta|null
      */
-    private ?array $meta = null;
+    private ?array $normalizedMeta = null;
 
     /**
      * @param Envelope<*>|MessageInterface $message
      * @param TMeta $meta
      */
-    public function __construct(Envelope|MessageInterface $message, array $meta)
-    {
-        $this->originalMessage = $message;
-        $this->originalMeta = $meta;
-    }
+    public function __construct(
+        private readonly self|MessageInterface $message,
+        protected readonly array $meta,
+    ) {}
 
     /**
      * Creates an envelope for the given message, restoring the envelope's own parameters from the message metadata.
@@ -88,10 +77,10 @@ abstract class Envelope
      */
     final public function getMeta(): array
     {
-        if ($this->meta === null) {
+        if ($this->normalizedMeta === null) {
             $this->normalize();
         }
-        return $this->meta;
+        return $this->normalizedMeta;
     }
 
     /**
@@ -105,23 +94,23 @@ abstract class Envelope
     }
 
     /**
-     * @phpstan-assert !null $this->message
-     * @phpstan-assert !null $this->meta
+     * @phpstan-assert !null $this->normalizedMessage
+     * @phpstan-assert !null $this->normalizedMeta
      */
     private function normalize(): MessageInterface
     {
-        if ($this->message !== null) {
-            return $this->message;
+        if ($this->normalizedMessage !== null) {
+            return $this->normalizedMessage;
         }
 
-        $message = self::normalizeMessage($this->originalMessage);
+        $message = self::normalizeMessage($this->message);
 
         /** @var TMeta $mergedMeta */
-        $mergedMeta = array_merge($message->getMeta(), $this->originalMeta);
+        $mergedMeta = array_merge($message->getMeta(), $this->meta);
 
-        $this->meta = $mergedMeta;
-        $this->message = $message->withMeta($mergedMeta);
+        $this->normalizedMeta = $mergedMeta;
+        $this->normalizedMessage = $message->withMeta($mergedMeta);
 
-        return $this->message;
+        return $this->normalizedMessage;
     }
 }
