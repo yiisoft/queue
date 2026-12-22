@@ -17,7 +17,7 @@ A framework-agnostic PHP queue library for running tasks asynchronously, best us
 
 ## Requirements
 
-- PHP 8.1 - 8.5.
+- PHP 8.1 - 8.6.
 - PCNTL extension for signal handling _(optional, recommended for production use)_.
 
 ## Installation
