@@ -9,11 +9,15 @@ use Yiisoft\Queue\QueueConsumer;
 use Yiisoft\Queue\QueueConsumerInterface;
 use Yiisoft\Queue\QueueProducerInterface;
 use Yiisoft\Queue\Cli\LoopInterface;
+use Yiisoft\Queue\Message\DelayEnvelope;
 use Yiisoft\Queue\Message\GenericMessage;
 use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Middleware\Push\PushHandlerInterface;
 use Yiisoft\Queue\MessageStatus;
 use Yiisoft\Queue\Stubs\InMemoryAdapter;
 use Yiisoft\Queue\Stubs\StubLoop;
+use Yiisoft\Queue\SyncQueueProducer;
 use Yiisoft\Queue\Tests\TestCase;
 
 use function count;
@@ -33,8 +37,8 @@ final class QueueTest extends TestCase
         $queue = $this->createQueue($adapter);
         $envelope = $queue->push(new GenericMessage('simple', null));
         self::assertSame(1, count($adapter->getMessagesList()));
-        /** @var int|string $id */
         $id = $envelope->getMeta()[IdEnvelope::META_ID];
+        self::assertNotNull($id);
         self::assertSame(MessageStatus::WAITING, $queue->status($id));
     }
 
@@ -44,6 +48,55 @@ final class QueueTest extends TestCase
         $queue->push(new GenericMessage('simple', null));
         self::assertSame(1, $this->executionTimes);
         self::assertSame(MessageStatus::NOT_FOUND, $queue->status('1'));
+    }
+
+    public function testAsyncPushAcceptsEnvelope(): void
+    {
+        $adapter = new InMemoryAdapter();
+        $queue = $this->createQueue($adapter);
+        $message = new GenericMessage('simple', null);
+
+        $pushedMessage = $queue->push(new DelayEnvelope($message, 5));
+
+        $storedMessage = $adapter->getMessagesList()[0];
+        self::assertSame(5.0, DelayEnvelope::fromMessage($storedMessage)->getDelaySeconds());
+        self::assertSame(5.0, DelayEnvelope::fromMessage($pushedMessage)->getDelaySeconds());
+
+        $id = IdEnvelope::fromMessage($pushedMessage)->getId();
+        self::assertNotNull($id);
+        self::assertSame(MessageStatus::WAITING, $queue->status($id));
+    }
+
+    public function testSynchronousProducerProcessesEnvelope(): void
+    {
+        $queue = $this->createQueue();
+        $message = new GenericMessage('simple', null);
+
+        $pushedMessage = $queue->push(new DelayEnvelope($message, 5));
+
+        self::assertSame(1, $this->executionTimes);
+        self::assertSame(5.0, DelayEnvelope::fromMessage($pushedMessage)->getDelaySeconds());
+    }
+
+    public function testSynchronousPushMiddlewareCanPassEnvelopeToHandler(): void
+    {
+        $queue = new SyncQueueProducer(
+            new NullLogger(),
+            $this->getPushMiddlewareConfig(),
+            $this->getWorker(),
+            'test-queue',
+            [
+                static fn(MessageInterface $message, PushHandlerInterface $handler): MessageInterface => $handler->handlePush(
+                    new DelayEnvelope($message, 5),
+                ),
+            ],
+        );
+        $message = new GenericMessage('simple', null);
+
+        $pushedMessage = $queue->push($message);
+
+        self::assertSame(1, $this->executionTimes);
+        self::assertSame(5.0, DelayEnvelope::fromMessage($pushedMessage)->getDelaySeconds());
     }
 
     public function testConsumerContractAndRun(): void

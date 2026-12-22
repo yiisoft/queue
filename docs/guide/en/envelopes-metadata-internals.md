@@ -16,18 +16,19 @@ $envelope = new DelayEnvelope(new IdEnvelope($message, 7), 3.5);
 $envelope->getMeta(); // ['yii-id' => 7, 'yii-delay' => 3.5]
 ```
 
-`getType()` and `getPayload()` are delegated to the wrapped message, so an envelope is transparent for both.
+`toMessage()` returns the wrapped message with the merged metadata.
 
-## Envelopes are flattened, not stacked
+## Envelopes are not nested
 
-`Envelope::__construct()` unwraps nested envelopes, so `getMessage()` always returns the innermost message:
+An envelope constructor and `fromMessage()` accept either a `MessageInterface` or another envelope. Nested envelopes
+are flattened during normalization, so envelope wrappers are never stored in the resulting message:
 
 ```php
-$envelope->getMessage(); // GenericMessage, not IdEnvelope
+$envelope = new DelayEnvelope(new IdEnvelope($message, 7), 3.5);
+$envelope->toMessage(); // GenericMessage with merged metadata
 ```
 
-The envelope classes themselves are not recorded anywhere. What an envelope contributes is its metadata, and that is
-all that is carried further.
+What an envelope contributes is its metadata, and that is all that is carried further.
 
 ## Serialization
 
@@ -39,10 +40,6 @@ the way back; the values they carried are still in the metadata and can be read 
 IdEnvelope::fromMessage($message)->getId();
 DelayEnvelope::fromMessage($message)->getDelaySeconds();
 ```
-
-> **Note:** do not register an `Envelope` subclass as the class for a message type in the class resolver. Unserializing
-> such a type calls `Envelope::fromPayload()`, which always throws a `LogicException`. Register the wrapped message
-> class instead.
 
 ## FailureEnvelope metadata merging
 

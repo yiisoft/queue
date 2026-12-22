@@ -6,6 +6,7 @@ namespace Yiisoft\Queue;
 
 use BackedEnum;
 use Psr\Log\LoggerInterface;
+use Yiisoft\Queue\Message\Envelope;
 use Yiisoft\Queue\Message\MessageInterface;
 use Yiisoft\Queue\Middleware\Push\PushMiddlewareConfig;
 use Yiisoft\Queue\Middleware\Push\PushMiddlewareDispatcher;
@@ -43,8 +44,12 @@ final class SyncQueueProducer implements QueueProducerInterface
         return $this->queueName;
     }
 
-    public function push(MessageInterface $message): MessageInterface
+    public function push(Envelope|MessageInterface $message): MessageInterface
     {
+        if ($message instanceof Envelope) {
+            $message = $message->toMessage();
+        }
+
         $this->logger->debug('Preparing to push message with message type "{messageType}".', ['messageType' => $message->getType()]);
         $message = $this->dispatcher->dispatch($message);
         $this->logger->info('Processed message with message type "{messageType}" synchronously.', ['messageType' => $message->getType()]);

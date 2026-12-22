@@ -47,7 +47,7 @@ final class MetaBench
 
         for ($i = 1; $i <= max(...array_keys($config)); $i++) {
             if (isset($config[$i])) {
-                yield $config[$i] => ['message' => $message];
+                yield $config[$i] => ['message' => $message->toMessage()];
             }
             $message = new FailureEnvelope($message, ["fail$i" => "fail$i"]);
         }

@@ -14,12 +14,12 @@ use Yiisoft\Queue\Message\MessageInterface;
  */
 final class DummyEnvelope extends Envelope
 {
-    public function __construct(MessageInterface $message)
+    public function __construct(Envelope|MessageInterface $message)
     {
         parent::__construct($message, []);
     }
 
-    public static function fromMessage(MessageInterface $message): static
+    public static function fromMessage(Envelope|MessageInterface $message): static
     {
         return new self($message);
     }

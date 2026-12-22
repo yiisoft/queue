@@ -1,28 +1,34 @@
 # Envelopes
 
-An *envelope* is a message container that wraps another message and adds metadata.
+An *envelope* is a typed helper that adds or reads metadata of a message.
 
-An envelope extends the abstract `Yiisoft\Queue\Message\Envelope` class, which implements
-`Yiisoft\Queue\Message\MessageInterface`.
+An envelope extends the abstract `Yiisoft\Queue\Message\Envelope`.
 
 ## How an envelope behaves
 
-An envelope is transparent to callers: it delegates the wrapped message type and data unchanged.
+An envelope wraps a message and provides typed access to its own metadata entries (for example, `getId()` in an ID
+envelope). It also exposes read-only `getType()` and `getPayload()` methods delegating to the wrapped message, and
+`getMeta()` returning the wrapped message metadata with the envelope metadata merged in.
 
-- `getType()` is delegated to the wrapped message.
-- `getPayload()` is delegated to the wrapped message.
+`toMessage()` returns the wrapped message with the envelope metadata merged into it. The result is a regular
+`MessageInterface` instance that can be pushed, serialized, or passed to a handler.
 
-Envelopes modify the metadata returned by `getMeta()` and may provide convenience methods for accessing specific metadata entries (for example, `getId()` in an ID envelope).
+```php
+use Yiisoft\Queue\Message\DelayEnvelope;
+use Yiisoft\Queue\Message\GenericMessage;
+
+$message = new GenericMessage('my-type', null);
+$delayedMessage = (new DelayEnvelope($message, 5 * 60))->toMessage();
+```
 
 ## Creating envelopes
 
 To wrap a message into an envelope, use either the envelope constructor or:
 
-- `Envelope::fromMessage(MessageInterface $message): static`, which restores the envelope's own parameters from the
-  message metadata.
+- `Envelope::fromMessage(Envelope|MessageInterface $message): static`, which restores the envelope's own parameters
+  from the message metadata.
 
-`Envelope::fromPayload()` is inherited from `MessageInterface`, but it always throws a `LogicException`: an envelope
-cannot be created from a raw payload, it can only wrap an existing message.
+Both accept either a message or another envelope; an envelope is converted via `toMessage()` first.
 
 ## Built-in envelopes
 
@@ -30,7 +36,7 @@ cannot be created from a raw payload, it can only wrap an existing message.
 
 `Yiisoft\Queue\Message\IdEnvelope` adds a message identifier into metadata under the `IdEnvelope::META_ID` key (`"yii-id"`).
 
-This envelope is used to carry the adapter-provided message ID through the message lifecycle.
+This envelope is used to read and write the adapter-provided message ID in the message metadata.
 
 ### FailureEnvelope
 

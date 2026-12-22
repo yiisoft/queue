@@ -13,20 +13,20 @@ final class EnvelopeTest extends TestCase
     public function testEnvelopeStack(): void
     {
         $message = new GenericMessage('handler', 'test');
-        $message = new IdEnvelope($message, 'test-id');
+        $envelope = new IdEnvelope($message, 'test-id');
 
-        $this->assertEquals('test', $message->getMessage()->getPayload());
-        $this->assertEquals('test-id', $message->getMeta()[IdEnvelope::META_ID]);
+        $this->assertEquals('test', $envelope->getPayload());
+        $this->assertEquals('test-id', $envelope->getMeta()[IdEnvelope::META_ID]);
     }
 
     public function testEnvelopeDuplicates(): void
     {
         $message = new GenericMessage('handler', 'test');
-        $message = new IdEnvelope($message, 'test-id-1');
-        $message = new IdEnvelope($message, 'test-id-2');
-        $message = new IdEnvelope($message, 'test-id-3');
+        $envelope = new IdEnvelope($message, 'test-id-1');
+        $envelope = new IdEnvelope($envelope, 'test-id-2');
+        $envelope = new IdEnvelope($envelope, 'test-id-3');
 
-        $this->assertEquals('test', $message->getMessage()->getPayload());
-        $this->assertEquals('test-id-3', $message->getMeta()[IdEnvelope::META_ID]);
+        $this->assertEquals('test', $envelope->getPayload());
+        $this->assertEquals('test-id-3', $envelope->getMeta()[IdEnvelope::META_ID]);
     }
 }

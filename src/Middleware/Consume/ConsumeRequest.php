@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Middleware\Consume;
 
+use Yiisoft\Queue\Message\Envelope;
 use Yiisoft\Queue\Message\MessageInterface;
 
+/**
+ * Request passed through the consume middleware pipeline.
+ */
 final class ConsumeRequest
 {
     public function __construct(private MessageInterface $message, private string $queueName) {}
@@ -21,10 +25,17 @@ final class ConsumeRequest
         return $this->queueName;
     }
 
-    public function withMessage(MessageInterface $message): self
+    /**
+     * Returns a new request with the given message or envelope.
+     *
+     * An envelope is converted to a message with its metadata merged.
+     *
+     * @param Envelope<*>|MessageInterface $message The message or envelope to use.
+     */
+    public function withMessage(Envelope|MessageInterface $message): self
     {
         $instance = clone $this;
-        $instance->message = $message;
+        $instance->message = $message instanceof Envelope ? $message->toMessage() : $message;
         return $instance;
     }
 

@@ -103,7 +103,7 @@ It's configured via constructor parameters, too. Here they are:
 
 - `id` - A unique string that allows to use this strategy more than once for the same message, just like in example above.
 - `maxAttempts` - Maximum attempts count for this strategy with the given $id before it will give up.
- - `delayInitial` - The initial delay that will be applied to a message for the first time. It must be a positive float. 
+ - `delayInitial` - The delay applied to a message on the first failure. It must be a positive float. 
  - `delayMaximum` - The maximum delay which can be applied to a single message. Must be above the `delayInitial`.
  - `exponent` - Message handling delay will be multiplied by exponent each time it fails.
  - `queue` - An optional `QueueProducerInterface` retry destination. When it is `null`, the originating queue name is resolved through `producerProvider`.
@@ -115,7 +115,7 @@ It's configured via constructor parameters, too. Here they are:
 
  State tracking:
 
- - Uses `FailureEnvelope` metadata (`FailureEnvelope::META_FAILURE`) to store attempts and the previous delay.
+ - Uses `FailureEnvelope` metadata (`FailureEnvelope::META_FAILURE`) to store attempts and the delay applied to the last retry.
  - The per-middleware keys are:
 
    - `failure-strategy-exponential-delay-attempts-{id}`

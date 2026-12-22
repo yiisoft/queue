@@ -4,81 +4,111 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Message;
 
-use LogicException;
-
 /**
+ * Base class for envelopes that add or read metadata of a message.
+ *
+ * An envelope wraps a {@see MessageInterface} and exposes typed accessors for its own metadata.
+ * {@see toMessage()} returns the wrapped message with the envelope metadata merged into it.
+ *
  * @template TMeta of MessageMeta
  *
  * @phpstan-import-type MessageMeta from MessageInterface
+ * @phpstan-import-type MessagePayload from MessageInterface
  */
-abstract class Envelope implements MessageInterface
+abstract class Envelope
 {
+    private ?MessageInterface $normalizedMessage = null;
+
     /**
-     * @var TMeta
+     * @var TMeta|null
      */
-    protected readonly array $meta;
-
-    private readonly MessageInterface $message;
+    private ?array $normalizedMeta = null;
 
     /**
+     * @param Envelope<*>|MessageInterface $message
      * @param TMeta $meta
      */
-    public function __construct(MessageInterface $message, array $meta)
-    {
-        /** @var TMeta $mergedMeta */
-        $mergedMeta = array_merge($message->getMeta(), $meta);
-        $this->meta = $mergedMeta;
-
-        while ($message instanceof self) {
-            $message = $message->getMessage();
-        }
-        $this->message = $message;
-    }
-
-    /**
-     * Envelopes cannot be created from a raw payload. Use {@see fromMessage()} to wrap an existing message instead.
-     *
-     * @throws LogicException Always, since this method is not supported for envelopes.
-     */
-    final public static function fromPayload(string $type, mixed $payload): static
-    {
-        throw new LogicException(
-            'Envelopes cannot be created via "fromPayload()". Wrap an existing "MessageInterface" instance instead.',
-        );
-    }
+    public function __construct(
+        private readonly self|MessageInterface $message,
+        protected readonly array $meta,
+    ) {}
 
     /**
      * Creates an envelope for the given message, restoring the envelope's own parameters from the message metadata.
      *
-     * @param MessageInterface $message The message to create an envelope for.
+     * @param Envelope<*>|MessageInterface $message The message or envelope to create an envelope for.
      */
-    abstract public static function fromMessage(MessageInterface $message): static;
+    abstract public static function fromMessage(Envelope|MessageInterface $message): static;
 
-    final public function getMessage(): MessageInterface
+    /**
+     * Returns the wrapped message with the envelope metadata merged into it.
+     *
+     * @return MessageInterface A message carrying both its own and the envelope metadata.
+     */
+    final public function toMessage(): MessageInterface
     {
-        return $this->message;
-    }
-
-    final public function getType(): string
-    {
-        return $this->message->getType();
-    }
-
-    final public function getPayload(): bool|int|float|string|array|null
-    {
-        return $this->message->getPayload();
+        return $this->normalize();
     }
 
     /**
+     * Returns the type of the wrapped message.
+     *
+     * @return non-empty-string
+     */
+    final public function getType(): string
+    {
+        return $this->normalize()->getType();
+    }
+
+    /**
+     * Returns the payload of the wrapped message.
+     *
+     * @return MessagePayload
+     */
+    final public function getPayload(): bool|int|float|string|array|null
+    {
+        return $this->normalize()->getPayload();
+    }
+
+    /**
+     * Returns the wrapped message metadata with the envelope metadata merged in.
+     *
      * @return TMeta
      */
     final public function getMeta(): array
     {
-        return $this->meta;
+        if ($this->normalizedMeta === null) {
+            $this->normalize();
+        }
+        return $this->normalizedMeta;
     }
 
-    final public function withMeta(array $meta): static
+    /**
+     * @phpstan-assert !null $this->normalizedMessage
+     * @phpstan-assert !null $this->normalizedMeta
+     */
+    private function normalize(): MessageInterface
     {
-        return static::fromMessage($this->message->withMeta($meta));
+        if ($this->normalizedMessage !== null) {
+            return $this->normalizedMessage;
+        }
+
+        $message = $this->message;
+        $metas = [$this->meta];
+        while ($message instanceof Envelope) {
+            if ($message->normalizedMessage !== null) {
+                $message = $message->normalizedMessage;
+                break;
+            }
+            $metas[] = $message->meta;
+            $message = $message->message;
+        }
+        /** @var TMeta $mergedMeta */
+        $mergedMeta = array_merge($message->getMeta(), ...array_reverse($metas));
+
+        $this->normalizedMeta = $mergedMeta;
+        $this->normalizedMessage = $message->withMeta($mergedMeta);
+
+        return $this->normalizedMessage;
     }
 }

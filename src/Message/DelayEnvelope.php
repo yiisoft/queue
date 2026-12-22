@@ -20,12 +20,12 @@ final class DelayEnvelope extends Envelope
 {
     public const META_DELAY_SECONDS = 'yii-delay';
 
-    public function __construct(MessageInterface $message, float $delaySeconds)
+    public function __construct(Envelope|MessageInterface $message, float $delaySeconds)
     {
         parent::__construct($message, [self::META_DELAY_SECONDS => $delaySeconds]);
     }
 
-    public static function fromMessage(MessageInterface $message): static
+    public static function fromMessage(Envelope|MessageInterface $message): static
     {
         $raw = $message->getMeta()[self::META_DELAY_SECONDS] ?? null;
         return new self($message, is_array($raw) ? 0.0 : (float) $raw);
