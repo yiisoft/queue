@@ -6,6 +6,7 @@ namespace Yiisoft\Queue\Message\Handler;
 
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
+use Yiisoft\Queue\Message\MessageInterface;
 use Yiisoft\Queue\Middleware\CallableFactory;
 use Yiisoft\Queue\Middleware\InvalidCallableConfigurationException;
 
@@ -125,6 +126,7 @@ final class HandlerResolver
     private function createCallableHandler(string $messageType, mixed $definition): CallableHandler
     {
         try {
+            /** @var callable(MessageInterface): void $callable */
             $callable = $this->callableFactory->create($definition);
         } catch (InvalidCallableConfigurationException|ContainerExceptionInterface $exception) {
             throw new InvalidHandlerConfigurationException($messageType, $exception->getMessage(), $exception);

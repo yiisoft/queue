@@ -40,18 +40,25 @@ final class InvalidMiddlewareDefinitionException extends InvalidArgumentExceptio
         }
 
         if (is_array($middlewareDefinition)) {
-            $items = [];
-            foreach ($middlewareDefinition as $key => $item) {
+            $items = $middlewareDefinition;
+            foreach ($middlewareDefinition as $item) {
                 if (!is_string($item)) {
                     return null;
                 }
-                $stringItem = '"' . $item . '"';
-                if (is_string($key)) {
-                    $stringItem = '"' . $key . '" => ' . $stringItem;
-                }
-                $items[] = $stringItem;
             }
+            /** @var string[] $items */
+            array_walk(
+                $items,
+                static function (mixed &$item, int|string $key) {
+                    $item = (string) $item;
+                    $item = '"' . $item . '"';
+                    if (is_string($key)) {
+                        $item = '"' . $key . '" => ' . $item;
+                    }
+                },
+            );
 
+            /** @var non-falsy-string[] $items */
             return '[' . implode(', ', $items) . ']';
         }
 

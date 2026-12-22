@@ -16,7 +16,6 @@ use Yiisoft\Queue\QueueProducerInterface;
 use Throwable;
 
 use function sprintf;
-use function is_scalar;
 
 /** Failure strategy which resends a message through a producer capability. */
 final class SendAgainMiddleware implements FailureMiddlewareInterface
@@ -65,9 +64,7 @@ final class SendAgainMiddleware implements FailureMiddlewareInterface
 
     private function getAttempts(MessageInterface $message): int
     {
-        $attempts = FailureEnvelope::fromMessage($message)->getFailureMetaValue($this->getMetaKey(), 0);
-
-        return max(0, is_scalar($attempts) ? (int) $attempts : 0);
+        return max(0, (int) FailureEnvelope::fromMessage($message)->getFailureMetaValue($this->getMetaKey(), 0));
     }
 
     private function getMetaKey(): string
