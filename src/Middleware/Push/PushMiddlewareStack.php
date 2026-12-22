@@ -67,7 +67,9 @@ final class PushMiddlewareStack implements PushHandlerInterface
 
             public function handlePush(Envelope|MessageInterface $message): MessageInterface
             {
-                $message = Envelope::normalizeMessage($message);
+                if ($message instanceof Envelope) {
+                    $message = $message->toMessage();
+                }
 
                 $this->middleware ??= ($this->middlewareFactory)();
 

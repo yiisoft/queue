@@ -177,7 +177,7 @@ final class SendAgainMiddlewareTest extends TestCase
         $producer->expects(self::once())
             ->method('push')
             ->willReturnCallback(
-                static fn(Envelope|MessageInterface $message): MessageInterface => Envelope::normalizeMessage($message),
+                static fn(Envelope|MessageInterface $message): MessageInterface => $message instanceof Envelope ? $message->toMessage() : $message,
             );
         $provider = $this->createMock(QueueProducerProviderInterface::class);
         $provider->expects(self::once())
@@ -268,7 +268,7 @@ final class SendAgainMiddlewareTest extends TestCase
     private function getPreparedQueue(array $metaResult, bool $suites): QueueProducerInterface
     {
         $queueAssertion = static function (Envelope|MessageInterface $message) use ($metaResult): MessageInterface {
-            $message = Envelope::normalizeMessage($message);
+            $message = $message instanceof Envelope ? $message->toMessage() : $message;
             Assert::assertEquals($metaResult, $message->getMeta()[FailureEnvelope::META_FAILURE] ?? []);
 
             return $message;

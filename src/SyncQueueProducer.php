@@ -46,7 +46,9 @@ final class SyncQueueProducer implements QueueProducerInterface
 
     public function push(Envelope|MessageInterface $message): MessageInterface
     {
-        $message = Envelope::normalizeMessage($message);
+        if ($message instanceof Envelope) {
+            $message = $message->toMessage();
+        }
 
         $this->logger->debug('Preparing to push message with message type "{messageType}".', ['messageType' => $message->getType()]);
         $message = $this->dispatcher->dispatch($message);

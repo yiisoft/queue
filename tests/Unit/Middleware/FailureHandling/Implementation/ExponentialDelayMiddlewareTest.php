@@ -140,7 +140,7 @@ final class ExponentialDelayMiddlewareTest extends TestCase
         $message = new GenericMessage('test', null);
         $queue = $this->createMock(QueueProducerInterface::class);
         $queue->method('push')->willReturnCallback(
-            static fn(Envelope|MessageInterface $message): MessageInterface => Envelope::normalizeMessage($message),
+            static fn(Envelope|MessageInterface $message): MessageInterface => $message instanceof Envelope ? $message->toMessage() : $message,
         );
         $middleware = new ExponentialDelayMiddleware(
             'test',
@@ -193,7 +193,7 @@ final class ExponentialDelayMiddlewareTest extends TestCase
                 static function (Envelope|MessageInterface $message) use (&$pushed): MessageInterface {
                     $pushed = $message;
 
-                    return Envelope::normalizeMessage($message);
+                    return $message instanceof Envelope ? $message->toMessage() : $message;
                 },
             );
         $middleware = new ExponentialDelayMiddleware('test', 5, 1.0, 100.0, 2.0, $queue);
@@ -243,7 +243,7 @@ final class ExponentialDelayMiddlewareTest extends TestCase
         $producer->expects(self::once())
             ->method('push')
             ->willReturnCallback(
-                static fn(Envelope|MessageInterface $message): MessageInterface => Envelope::normalizeMessage($message),
+                static fn(Envelope|MessageInterface $message): MessageInterface => $message instanceof Envelope ? $message->toMessage() : $message,
             );
         $provider = $this->createMock(QueueProducerProviderInterface::class);
         $provider->expects(self::once())

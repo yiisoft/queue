@@ -19,6 +19,10 @@ final class AdapterPushHandler implements PushHandlerInterface
 
     public function handlePush(Envelope|MessageInterface $message): MessageInterface
     {
-        return $this->adapter->push(Envelope::normalizeMessage($message));
+        if ($message instanceof Envelope) {
+            $message = $message->toMessage();
+        }
+
+        return $this->adapter->push($message);
     }
 }

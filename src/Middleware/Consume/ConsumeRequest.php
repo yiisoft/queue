@@ -35,7 +35,7 @@ final class ConsumeRequest
     public function withMessage(Envelope|MessageInterface $message): self
     {
         $instance = clone $this;
-        $instance->message = Envelope::normalizeMessage($message);
+        $instance->message = $message instanceof Envelope ? $message->toMessage() : $message;
         return $instance;
     }
 

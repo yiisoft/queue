@@ -188,7 +188,7 @@ final class MiddlewareFactoryTest extends TestCase
         return new class implements PushHandlerInterface {
             public function handlePush(Envelope|MessageInterface $message): MessageInterface
             {
-                return Envelope::normalizeMessage($message);
+                return $message instanceof Envelope ? $message->toMessage() : $message;
             }
         };
     }

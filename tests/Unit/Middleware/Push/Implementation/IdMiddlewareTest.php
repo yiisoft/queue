@@ -22,7 +22,7 @@ final class IdMiddlewareTest extends TestCase
         $handler->expects($this->once())
             ->method('handlePush')
             ->willReturnCallback(
-                static fn(Envelope|MessageInterface $message): MessageInterface => Envelope::normalizeMessage($message),
+                static fn(Envelope|MessageInterface $message): MessageInterface => $message instanceof Envelope ? $message->toMessage() : $message,
             );
 
         $middleware = new IdMiddleware();
@@ -43,7 +43,7 @@ final class IdMiddlewareTest extends TestCase
         $handler->expects($this->once())
             ->method('handlePush')
             ->willReturnCallback(
-                static fn(Envelope|MessageInterface $message): MessageInterface => Envelope::normalizeMessage($message),
+                static fn(Envelope|MessageInterface $message): MessageInterface => $message instanceof Envelope ? $message->toMessage() : $message,
             );
 
         $middleware = new IdMiddleware();
@@ -65,7 +65,7 @@ final class IdMiddlewareTest extends TestCase
         $handler->expects($this->once())
             ->method('handlePush')
             ->willReturnCallback(
-                static fn(Envelope|MessageInterface $message): MessageInterface => Envelope::normalizeMessage($message),
+                static fn(Envelope|MessageInterface $message): MessageInterface => $message instanceof Envelope ? $message->toMessage() : $message,
             );
 
         $middleware = new IdMiddleware();

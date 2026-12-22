@@ -20,8 +20,8 @@ $envelope->getMeta(); // ['yii-id' => 7, 'yii-delay' => 3.5]
 
 ## Envelopes are not nested
 
-An envelope constructor and `fromMessage()` accept either a `MessageInterface` or another envelope. The constructor
-normalizes its argument via `Envelope::normalizeMessage()`, so envelope wrappers are never stored inside each other:
+An envelope constructor and `fromMessage()` accept either a `MessageInterface` or another envelope. Nested envelopes
+are flattened during normalization, so envelope wrappers are never stored in the resulting message:
 
 ```php
 $envelope = new DelayEnvelope(new IdEnvelope($message, 7), 3.5);

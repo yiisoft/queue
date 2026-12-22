@@ -132,7 +132,7 @@ final class MiddlewareDispatcherTest extends TestCase
             new class implements PushHandlerInterface {
                 public function handlePush(Envelope|MessageInterface $message): MessageInterface
                 {
-                    return Envelope::normalizeMessage($message);
+                    return $message instanceof Envelope ? $message->toMessage() : $message;
                 }
             },
         );

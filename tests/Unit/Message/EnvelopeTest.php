@@ -6,7 +6,6 @@ namespace Yiisoft\Queue\Tests\Unit\Message;
 
 use PHPUnit\Framework\TestCase;
 use Yiisoft\Queue\Message\DelayEnvelope;
-use Yiisoft\Queue\Message\Envelope;
 use Yiisoft\Queue\Message\GenericMessage;
 use Yiisoft\Queue\Message\IdEnvelope;
 
@@ -53,17 +52,5 @@ final class EnvelopeTest extends TestCase
             ['existing' => 'value', IdEnvelope::META_ID => 'test-id'],
             $envelope->getMeta(),
         );
-    }
-
-    public function testNormalizeMessage(): void
-    {
-        $message = new GenericMessage('test', 'payload');
-        $envelope = new IdEnvelope($message, 'test-id');
-
-        self::assertSame($message, Envelope::normalizeMessage($message));
-
-        $normalized = Envelope::normalizeMessage($envelope);
-        self::assertInstanceOf(GenericMessage::class, $normalized);
-        self::assertSame('test-id', $normalized->getMeta()[IdEnvelope::META_ID]);
     }
 }

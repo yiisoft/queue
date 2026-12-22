@@ -18,7 +18,7 @@ final class StubQueueProducer implements QueueProducerInterface
 
     public function push(Envelope|MessageInterface $message): MessageInterface
     {
-        return Envelope::normalizeMessage($message);
+        return $message instanceof Envelope ? $message->toMessage() : $message;
     }
 
     public function status(string|int $id): MessageStatus

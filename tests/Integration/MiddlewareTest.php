@@ -122,7 +122,7 @@ final class MiddlewareTest extends TestCase
         $this->expectExceptionObject($exception);
 
         $message = new GenericMessage('simple', null);
-        $queueCallback = static fn(Envelope|MessageInterface $message): MessageInterface => Envelope::normalizeMessage($message);
+        $queueCallback = static fn(Envelope|MessageInterface $message): MessageInterface => $message instanceof Envelope ? $message->toMessage() : $message;
         $queue = $this->createMock(QueueProducerInterface::class);
         $container = new SimpleContainer([SendAgainMiddleware::class => new SendAgainMiddleware('test-container', 1, $queue)]);
 

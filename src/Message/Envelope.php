@@ -84,16 +84,6 @@ abstract class Envelope
     }
 
     /**
-     * Normalizes an envelope to a message carrying its metadata, returning messages unchanged.
-     *
-     * @param Envelope<*>|MessageInterface $message
-     */
-    final public static function normalizeMessage(Envelope|MessageInterface $message): MessageInterface
-    {
-        return $message instanceof Envelope ? $message->toMessage() : $message;
-    }
-
-    /**
      * @phpstan-assert !null $this->normalizedMessage
      * @phpstan-assert !null $this->normalizedMeta
      */
@@ -103,10 +93,18 @@ abstract class Envelope
             return $this->normalizedMessage;
         }
 
-        $message = self::normalizeMessage($this->message);
-
+        $message = $this->message;
+        $metas = [$this->meta];
+        while ($message instanceof Envelope) {
+            if ($message->normalizedMessage !== null) {
+                $message = $message->normalizedMessage;
+                break;
+            }
+            $metas[] = $message->meta;
+            $message = $message->message;
+        }
         /** @var TMeta $mergedMeta */
-        $mergedMeta = array_merge($message->getMeta(), $this->meta);
+        $mergedMeta = array_merge($message->getMeta(), ...array_reverse($metas));
 
         $this->normalizedMeta = $mergedMeta;
         $this->normalizedMessage = $message->withMeta($mergedMeta);

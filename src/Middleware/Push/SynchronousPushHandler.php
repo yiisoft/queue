@@ -20,7 +20,9 @@ final class SynchronousPushHandler implements PushHandlerInterface
 
     public function handlePush(Envelope|MessageInterface $message): MessageInterface
     {
-        $message = Envelope::normalizeMessage($message);
+        if ($message instanceof Envelope) {
+            $message = $message->toMessage();
+        }
 
         $this->worker->process($message, $this->queueName);
 

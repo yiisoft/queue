@@ -43,12 +43,3 @@ This envelope is used to read and write the adapter-provided message ID in the m
 `Yiisoft\Queue\Middleware\FailureHandling\FailureEnvelope` stores failure-handling metadata.
 
 See [Errors and retryable messages](error-handling.md) for error handling concepts and [Envelope metadata and serialization](envelopes-metadata-internals.md) for details on how failure metadata is merged.
-
-## Normalizing envelopes
-
-`Envelope::normalizeMessage(Envelope|MessageInterface $message): MessageInterface` returns a message unchanged or
-converts an envelope via `toMessage()`.
-
-Entry points that explicitly accept envelopes, such as `QueueProducerInterface::push()`,
-`PushHandlerInterface::handlePush()`, `ConsumeRequest::withMessage()`, and `FailureHandlingRequest::withMessage()`,
-use it to convert them before further processing.
