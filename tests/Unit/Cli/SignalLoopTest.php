@@ -19,10 +19,6 @@ use const SIGTERM;
 use const SIGTSTP;
 use const SIG_DFL;
 
-/**
- * @psalm-suppress UndefinedConstant
- * @psalm-suppress PossiblyFalseArgument
- */
 #[RequiresPhpExtension('pcntl')]
 final class SignalLoopTest extends TestCase
 {

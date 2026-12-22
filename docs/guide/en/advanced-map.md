@@ -29,4 +29,4 @@ Use this index when you need to customize internals: custom middleware, adapters
 
 ## Internals and contribution
 
-- [Internals guide](../../internals.md) — local QA tooling (PHPUnit, Infection, Psalm, Rector, ComposerRequireChecker).
+- [Internals guide](../../internals.md) — local QA tooling (PHPUnit, Infection, PHPStan, Rector, ComposerRequireChecker).

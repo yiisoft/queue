@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Message\Serializer;
 
+use Yiisoft\Queue\Message\MessageInterface;
+
 /**
  * Encodes and decodes a data array to and from a string.
+ *
+ * @phpstan-import-type MessagePayload from MessageInterface
  */
 interface MessageEncoderInterface
 {
     /**
      * Encodes a data array into a string representation.
      *
-     * @param array $data Data to encode. Contains only scalars, nulls, and arrays — no objects or resources including
-     * array contents.
+     * @param MessagePayload[] $data Data to encode. Contains only scalars, nulls, and arrays — no objects or
+     * resources including array contents.
      *
      * @return string Encoded string.
      *

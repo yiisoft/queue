@@ -43,7 +43,7 @@ final class PushMiddlewareDispatcher
     }
 
     /**
-     * @psalm-return list<Closure():PushMiddlewareInterface>
+     * @return list<Closure():PushMiddlewareInterface>
      */
     private function buildMiddlewares(): array
     {

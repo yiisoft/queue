@@ -17,10 +17,8 @@ final class FailureMiddlewareStack implements FailureHandlerInterface
     private ?FailureHandlerInterface $stack = null;
 
     /**
-     * @param Closure[] $middlewares Middlewares.
+     * @param list<Closure():FailureMiddlewareInterface> $middlewares Middlewares.
      * @param FailureHandlerInterface $finalHandler Handler invoked after all middlewares are processed.
-     *
-     * @psalm-param list<Closure():FailureMiddlewareInterface> $middlewares
      */
     public function __construct(
         private readonly array $middlewares,
@@ -46,7 +44,7 @@ final class FailureMiddlewareStack implements FailureHandlerInterface
 
     /**
      * Wrap handler by middlewares.
-     * @psalm-param Closure():FailureMiddlewareInterface $middlewareFactory
+     * @param Closure():FailureMiddlewareInterface $middlewareFactory
      */
     private function wrap(Closure $middlewareFactory, FailureHandlerInterface $handler): FailureHandlerInterface
     {
@@ -54,7 +52,7 @@ final class FailureMiddlewareStack implements FailureHandlerInterface
             private ?FailureMiddlewareInterface $middleware = null;
 
             /**
-             * @psalm-param Closure():FailureMiddlewareInterface $middlewareFactory
+             * @param Closure():FailureMiddlewareInterface $middlewareFactory
              */
             public function __construct(
                 private readonly Closure $middlewareFactory,

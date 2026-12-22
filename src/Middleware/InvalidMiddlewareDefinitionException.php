@@ -46,6 +46,7 @@ final class InvalidMiddlewareDefinitionException extends InvalidArgumentExceptio
                     return null;
                 }
             }
+            /** @var string[] $items */
             array_walk(
                 $items,
                 static function (mixed &$item, int|string $key) {
@@ -57,7 +58,7 @@ final class InvalidMiddlewareDefinitionException extends InvalidArgumentExceptio
                 },
             );
 
-            /** @var string[] $items */
+            /** @var non-falsy-string[] $items */
             return '[' . implode(', ', $items) . ']';
         }
 

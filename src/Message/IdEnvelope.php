@@ -10,9 +10,11 @@ use function is_string;
 /**
  * ID envelope allows to identify a message.
  *
+ * @phpstan-import-type MessagePayload from MessageInterface
+ *
  * @extends Envelope<array{
  *     yii-id: non-empty-string|int|null,
- *     ...<string, scalar|null|array<scalar|null|array>>
+ *     ...<string, MessagePayload>
  * }>
  */
 final class IdEnvelope extends Envelope
@@ -43,7 +45,7 @@ final class IdEnvelope extends Envelope
     }
 
     /**
-     * @psalm-return non-empty-string|int|null
+     * @return non-empty-string|int|null
      */
     public function getId(): string|int|null
     {

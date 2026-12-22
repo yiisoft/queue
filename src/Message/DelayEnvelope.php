@@ -7,9 +7,13 @@ namespace Yiisoft\Queue\Message;
 use function is_array;
 
 /**
+ * Delay envelope allows to set a delay for a message.
+ *
+ * @phpstan-import-type MessagePayload from MessageInterface
+ *
  * @extends Envelope<array{
  *      yii-delay: float,
- *      ...<string, scalar|null|array<scalar|null|array>>
+ *      ...<string, MessagePayload>
  *  }>
  */
 final class DelayEnvelope extends Envelope

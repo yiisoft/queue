@@ -78,6 +78,9 @@ final class ExponentialDelayMiddleware implements FailureMiddlewareInterface
         return $this->maxAttempts > $this->getAttempts($message);
     }
 
+    /**
+     * @return array<non-empty-string, int|float>
+     */
     private function createNewMeta(MessageInterface $message): array
     {
         return [self::META_KEY_DELAY . "-$this->id" => $this->getDelay($message), self::META_KEY_ATTEMPTS . "-$this->id" => $this->getAttempts($message) + 1];

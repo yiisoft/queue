@@ -20,8 +20,8 @@ use function is_string;
  * array and resolves the message class from the type via the resolver, falling back to {@see GenericMessage}
  * if the type is not registered.
  *
- * @psalm-import-type MessagePayload from MessageInterface
- * @psalm-import-type MessageMeta from MessageInterface
+ * @phpstan-import-type MessagePayload from MessageInterface
+ * @phpstan-import-type MessageMeta from MessageInterface
  */
 final class MessageSerializer implements MessageSerializerInterface
 {
@@ -29,10 +29,8 @@ final class MessageSerializer implements MessageSerializerInterface
 
     /**
      * @param MessageEncoderInterface $encoder Encoder used to encode and decode message data.
-     * @param MessageClassResolverInterface|array $classResolver Resolver for message classes, or a map of type to
-     * class.
-     *
-     * @psalm-param MessageClassResolverInterface|array<string, class-string<MessageInterface>> $classResolver
+     * @param MessageClassResolverInterface|array<string, class-string<MessageInterface>> $classResolver Resolver for
+     * message classes, or a map of type to class.
      */
     public function __construct(
         private readonly MessageEncoderInterface $encoder,
@@ -72,11 +70,11 @@ final class MessageSerializer implements MessageSerializerInterface
         if (!is_array($meta)) {
             throw new MessageSerializerException('Metadata must be an array. Got ' . get_debug_type($meta) . '.');
         }
-        /** @psalm-var MessageMeta $meta */
+        /** @var MessageMeta $meta */
 
         $class = $this->resolver->resolve($type) ?? GenericMessage::class;
 
-        /** @psalm-var MessagePayload $payload */
+        /** @var MessagePayload $payload */
         $payload = $data['payload'] ?? null;
 
         return $class::fromPayload($type, $payload)->withMeta($meta);

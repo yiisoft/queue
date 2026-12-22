@@ -17,10 +17,8 @@ final class ConsumeMiddlewareStack implements ConsumeHandlerInterface
     private ?ConsumeHandlerInterface $stack = null;
 
     /**
-     * @param Closure[] $middlewares Middlewares.
+     * @param list<Closure():ConsumeMiddlewareInterface> $middlewares Middlewares.
      * @param ConsumeHandlerInterface $finalHandler Handler invoked after all middlewares are processed.
-     *
-     * @psalm-param list<Closure():ConsumeMiddlewareInterface> $middlewares
      */
     public function __construct(
         private readonly array $middlewares,
@@ -47,7 +45,7 @@ final class ConsumeMiddlewareStack implements ConsumeHandlerInterface
     /**
      * Wrap handler by middlewares.
      *
-     * @psalm-param Closure():ConsumeMiddlewareInterface $middlewareFactory
+     * @param Closure():ConsumeMiddlewareInterface $middlewareFactory
      */
     private function wrap(Closure $middlewareFactory, ConsumeHandlerInterface $handler): ConsumeHandlerInterface
     {
@@ -55,7 +53,7 @@ final class ConsumeMiddlewareStack implements ConsumeHandlerInterface
             private ?ConsumeMiddlewareInterface $middleware = null;
 
             /**
-             * @psalm-param Closure():ConsumeMiddlewareInterface $middlewareFactory
+             * @param Closure():ConsumeMiddlewareInterface $middlewareFactory
              */
             public function __construct(
                 private readonly Closure $middlewareFactory,

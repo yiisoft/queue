@@ -12,40 +12,58 @@ use function array_key_exists;
 use function is_array;
 
 /**
- * @psalm-type FailureMeta = array<string, scalar|null|array<scalar|null|array>>
+ * @phpstan-import-type MessagePayload from MessageInterface
+ *
+ * @phpstan-type FailureMeta = array<string, MessagePayload>
+ *
  * @extends Envelope<array{
- *      yii-failure: FailureMeta,
- *      ...<string, scalar|null|array<scalar|null|array>>
- *  }>
+ *     yii-failure: FailureMeta,
+ *     ...<string, MessagePayload>
+ * }>
  */
 final class FailureEnvelope extends Envelope
 {
     public const META_FAILURE = 'yii-failure';
 
     /**
-     * @psalm-var FailureMeta
+     * @var FailureMeta
      */
     private array $failureMeta;
 
+    /**
+     * @param FailureMeta $failureMeta
+     */
     public function __construct(MessageInterface $message, array $failureMeta = [])
     {
-        /** @psalm-var FailureMeta */
+        /** @phpstan-ignore assign.propertyType */
         $this->failureMeta = $failureMeta === []
             ? self::getFailureMetaFromMessage($message)
             : ArrayHelper::merge(
                 self::getFailureMetaFromMessage($message),
                 $failureMeta,
             );
+
+        /** @phpstan-ignore argument.type */
         parent::__construct($message, [
             self::META_FAILURE => $this->failureMeta,
         ]);
     }
 
+    /**
+     * @return FailureMeta
+     */
     public function getFailureMeta(): array
     {
         return $this->failureMeta;
     }
 
+    /**
+     * @template TDefault
+     *
+     * @param TDefault $default
+     *
+     * @return MessagePayload|TDefault
+     */
     public function getFailureMetaValue(string $key, mixed $default = null): mixed
     {
         return $this->failureMeta[$key] ?? $default;
@@ -60,14 +78,14 @@ final class FailureEnvelope extends Envelope
     }
 
     /**
-     * @psalm-return FailureMeta
+     * @return FailureMeta
      */
     private static function getFailureMetaFromMessage(MessageInterface $message): array
     {
         $meta = $message->getMeta();
         if (array_key_exists(self::META_FAILURE, $meta)) {
             $result = $meta[self::META_FAILURE];
-            /** @psalm-var FailureMeta */
+            /** @var FailureMeta $result */
             return is_array($result) ? $result : [];
         }
         return [];

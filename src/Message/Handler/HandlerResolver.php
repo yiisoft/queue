@@ -6,6 +6,7 @@ namespace Yiisoft\Queue\Message\Handler;
 
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
+use Yiisoft\Queue\Message\MessageInterface;
 use Yiisoft\Queue\Middleware\CallableFactory;
 use Yiisoft\Queue\Middleware\InvalidCallableConfigurationException;
 
@@ -20,20 +21,18 @@ use function sprintf;
 final class HandlerResolver
 {
     /**
-     * @var HandlerInterface[] Cache of resolved handlers.
-     * @psalm-var array<non-empty-string, HandlerInterface>
+     * @var array<non-empty-string, HandlerInterface> Cache of resolved handlers.
      */
     private array $cache = [];
 
     private readonly CallableFactory $callableFactory;
 
     /**
-     * @param (array|callable|HandlerInterface|string)[] $handlers Handler definitions indexed by message type.
+     * @param array<non-empty-string, mixed[]|callable|HandlerInterface|string> $handlers Handler definitions indexed
+     * by message type.
      * @param ContainerInterface $container Container used to resolve handlers.
      * @param ContainerInterface|null $callableDependencyContainer Container used to resolve callable handler
      * dependencies. If not set, the main container is used.
-     *
-     * @psalm-param array<non-empty-string, array|callable|HandlerInterface|string> $handlers
      */
     public function __construct(
         private readonly array $handlers,
@@ -46,9 +45,7 @@ final class HandlerResolver
     /**
      * Get a handler for the given message type.
      *
-     * @param string $messageType Message type. Must be a non-empty string.
-     *
-     * @psalm-param non-empty-string $messageType
+     * @param non-empty-string $messageType Message type. Must be a non-empty string.
      *
      * @throws HandlerNotFoundException If no handler exists for the message type.
      * @throws InvalidHandlerConfigurationException If the handler definition is configured incorrectly.
@@ -127,6 +124,7 @@ final class HandlerResolver
     private function createCallableHandler(string $messageType, mixed $definition): CallableHandler
     {
         try {
+            /** @var callable(MessageInterface): void $callable */
             $callable = $this->callableFactory->create($definition);
         } catch (InvalidCallableConfigurationException|ContainerExceptionInterface $exception) {
             throw new InvalidHandlerConfigurationException($messageType, $exception->getMessage(), $exception);

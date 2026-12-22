@@ -11,20 +11,18 @@ use Yiisoft\Queue\Middleware\InvalidMiddlewareDefinitionException;
  * You may implement this interface if you want to introduce custom definitions or pass additional data to
  * the middleware created.
  *
- * @template T
+ * @template T = mixed
  */
 interface PushMiddlewareFactoryInterface
 {
     /**
      * Create a middleware based on the definition provided.
      *
-     * @param mixed $middlewareDefinition Middleware definition to use.
+     * @param T $middlewareDefinition Middleware definition to use.
      *
      * @throws InvalidMiddlewareDefinitionException If the definition is not supported or is invalid.
      *
      * @return PushMiddlewareInterface
-     *
-     * @psalm-param T $middlewareDefinition
      */
     public function createPushMiddleware(mixed $middlewareDefinition): PushMiddlewareInterface;
 }
