@@ -6,18 +6,18 @@ namespace Yiisoft\Queue\Exception;
 
 use RuntimeException;
 use Throwable;
-use Yiisoft\Queue\Message\MessageInterface;
-use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\Message;
+use Yiisoft\Queue\Message\IdData;
 
 use function sprintf;
 
 final class MessageFailureException extends RuntimeException
 {
     public function __construct(
-        private readonly MessageInterface $queueMessage,
+        private readonly Message $queueMessage,
         Throwable $previous,
     ) {
-        $messageId = IdEnvelope::fromMessage($queueMessage)->getId();
+        $messageId = IdData::fromMessage($queueMessage)->id;
         $exceptionMessage = sprintf(
             "Processing of message %s is stopped because of an exception:\n%s",
             $messageId === null ? 'without ID' : "#$messageId",
@@ -27,7 +27,7 @@ final class MessageFailureException extends RuntimeException
         parent::__construct($exceptionMessage, 0, $previous);
     }
 
-    public function getQueueMessage(): MessageInterface
+    public function getQueueMessage(): Message
     {
         return $this->queueMessage;
     }

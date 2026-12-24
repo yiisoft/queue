@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Message\Serializer;
 
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 
 /**
  * Serializes and unserializes queue messages to and from a string representation.
@@ -14,11 +14,11 @@ interface MessageSerializerInterface
     /**
      * Serializes a message to a string.
      *
-     * @param MessageInterface $message Message to serialize.
+     * @param Message $message Message to serialize.
      *
      * @throws MessageSerializerException If serialization fails.
      */
-    public function serialize(MessageInterface $message): string;
+    public function serialize(Message $message): string;
 
     /**
      * Unserializes a message from a string.
@@ -27,5 +27,5 @@ interface MessageSerializerInterface
      *
      * @throws MessageSerializerException If unserialization fails.
      */
-    public function unserialize(string $value): MessageInterface;
+    public function unserialize(string $value): Message;
 }

@@ -48,7 +48,7 @@ new RemoteFileMessage('https://...');
 ```php
 final class RemoteFileHandler implements \Yiisoft\Queue\Message\Handler\HandlerInterface
 {
-    public function handle(\Yiisoft\Queue\Message\MessageInterface $message): void
+    public function handle(\Yiisoft\Queue\Message\Message $message): void
     {
         // Handle the message
     }

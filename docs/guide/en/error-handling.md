@@ -92,7 +92,7 @@ Failures of messages that arrived in the `failed-messages` queue directly (bypas
 
  State tracking:
 
- - Uses `FailureEnvelope` metadata (`FailureEnvelope::META_FAILURE`) to store the per-middleware attempt counter.
+ - Uses `FailureData` metadata (`FailureData::META_KEY`) to store the per-middleware attempt counter.
  - The counter key is `failure-strategy-resend-attempts-{id}`.
  
  ### ExponentialDelayMiddleware
@@ -111,11 +111,11 @@ It's configured via constructor parameters, too. Here they are:
 
  Requirements:
 
- - Requires an adapter that supports delayed delivery. The middleware uses `DelayEnvelope` to specify the delay time. If the adapter doesn't support delaying, it will **ignore the delay data** and process the message immediately.
+ - Requires an adapter that supports delayed delivery. The middleware uses `DelayData` to specify the delay time. If the adapter doesn't support delaying, it will **ignore the delay data** and process the message immediately.
 
  State tracking:
 
- - Uses `FailureEnvelope` metadata (`FailureEnvelope::META_FAILURE`) to store attempts and the previous delay.
+ - Uses `FailureData` metadata (`FailureData::META_KEY`) to store attempts and the previous delay.
  - The per-middleware keys are:
 
    - `failure-strategy-exponential-delay-attempts-{id}`

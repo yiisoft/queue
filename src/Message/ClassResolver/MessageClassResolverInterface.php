@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Message\ClassResolver;
 
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 
 /**
  * Resolves a message class by message type.
@@ -16,7 +16,7 @@ interface MessageClassResolverInterface
      *
      * @param non-empty-string $type Message type. Must be a non-empty string.
      *
-     * @return class-string<MessageInterface>|null Message class, or `null` if the type is not registered.
+     * @return class-string<Message>|null Message class, or `null` if the type is not registered.
      */
     public function resolve(string $type): ?string;
 }

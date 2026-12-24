@@ -9,7 +9,7 @@ use Psr\Log\LoggerInterface;
 use Yiisoft\Queue\Adapter\AdapterInterface;
 use Yiisoft\Queue\Cli\LoopInterface;
 use Yiisoft\Queue\Cli\ScopedLoopInterface;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Worker\WorkerInterface;
 
 /** Consumes messages for one logical queue. */
@@ -37,7 +37,7 @@ final class QueueConsumer implements QueueConsumerInterface
         $count = 0;
         $this->startLoop();
         try {
-            $this->adapter->runExisting(function (MessageInterface $message) use (&$count, $max): bool {
+            $this->adapter->runExisting(function (Message $message) use (&$count, $max): bool {
                 if (($max > 0 && $count >= $max) || !$this->handle($message)) {
                     return false;
                 }
@@ -60,7 +60,7 @@ final class QueueConsumer implements QueueConsumerInterface
         $this->logger->info('Start listening to the queue.');
         $this->startLoop();
         try {
-            $this->adapter->subscribe(fn(MessageInterface $message): bool => $this->handle($message));
+            $this->adapter->subscribe(fn(Message $message): bool => $this->handle($message));
         } finally {
             $this->finishLoop();
         }
@@ -81,7 +81,7 @@ final class QueueConsumer implements QueueConsumerInterface
         }
     }
 
-    private function handle(MessageInterface $message): bool
+    private function handle(Message $message): bool
     {
         if (!$this->loop->canContinue()) {
             return false;

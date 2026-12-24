@@ -9,14 +9,14 @@ use InvalidArgumentException;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Middleware\FailureHandling\FailureEnvelope;
+use Yiisoft\Queue\Middleware\FailureHandling\FailureData;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureHandlingRequest;
 use Yiisoft\Queue\Middleware\FailureHandling\Implementation\ExponentialDelayMiddleware;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureHandlerInterface;
 use Yiisoft\Queue\Provider\InvalidQueueConfigException;
 use Yiisoft\Queue\Provider\QueueProducerProviderInterface;
 use Yiisoft\Queue\QueueProducerInterface;
-use Yiisoft\Queue\Message\DelayEnvelope;
+use Yiisoft\Queue\Message\DelayData;
 use Yiisoft\Queue\Tests\TestCase;
 
 use const PHP_INT_MAX;
@@ -152,10 +152,10 @@ final class ExponentialDelayMiddlewareTest extends TestCase
 
         self::assertNotEquals($request, $result);
         $message = $result->getMessage();
-        self::assertArrayHasKey(FailureEnvelope::META_FAILURE, $message->getMeta());
-        self::assertArrayHasKey(DelayEnvelope::META_DELAY_SECONDS, $message->getMeta());
+        self::assertArrayHasKey(FailureData::META_KEY, $message->getMeta());
+        self::assertArrayHasKey(DelayData::META_KEY, $message->getMeta());
 
-        $meta = $message->getMeta()[FailureEnvelope::META_FAILURE];
+        $meta = $message->getMeta()[FailureData::META_KEY];
         self::assertArrayHasKey(ExponentialDelayMiddleware::META_KEY_ATTEMPTS . '-test', $meta);
         self::assertArrayHasKey(ExponentialDelayMiddleware::META_KEY_DELAY . '-test', $meta);
     }
@@ -168,7 +168,7 @@ final class ExponentialDelayMiddlewareTest extends TestCase
         $message = (new GenericMessage(
             'test',
             null,
-        ))->withMeta([FailureEnvelope::META_FAILURE => [ExponentialDelayMiddleware::META_KEY_ATTEMPTS . '-test' => 2]]);
+        ))->withMeta([FailureData::META_KEY => [ExponentialDelayMiddleware::META_KEY_ATTEMPTS . '-test' => 2]]);
         $queue = $this->createMock(QueueProducerInterface::class);
         $middleware = new ExponentialDelayMiddleware(
             'test',
@@ -202,7 +202,7 @@ final class ExponentialDelayMiddlewareTest extends TestCase
 
         $result = $middleware->processFailure($request, $handler);
 
-        self::assertArrayHasKey(DelayEnvelope::META_DELAY_SECONDS, $result->getMessage()->getMeta());
+        self::assertArrayHasKey(DelayData::META_KEY, $result->getMessage()->getMeta());
     }
 
     public function testFailsWithoutQueueAndProducerProvider(): void

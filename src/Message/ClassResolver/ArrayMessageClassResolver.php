@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Message\ClassResolver;
 
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 
 /**
  * Resolves message classes from a predefined map of type-to-class associations.
@@ -12,8 +12,8 @@ use Yiisoft\Queue\Message\MessageInterface;
 final class ArrayMessageClassResolver implements MessageClassResolverInterface
 {
     /**
-     * @param array<string, class-string<MessageInterface>> $map Map of message type to message class, where keys are
-     * message types and values are fully-qualified class names implementing {@see MessageInterface}. For example:
+     * @param array<string, class-string<Message>> $map Map of message type to message class, where keys are
+     * message types and values are fully-qualified class names implementing {@see Message}. For example:
      *
      * ```php
      * [

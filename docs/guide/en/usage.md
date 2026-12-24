@@ -54,16 +54,17 @@ $queue->push($message);
 
 To push a message that should be processed after 5 minutes:
 
-Delayed execution is implemented using the `DelayEnvelope`. The envelope wraps your message with delay information that adapters can use if they support delayed execution.
+Delayed execution is implemented using the `DelayData` data object. It adds delay information to the message metadata
+for adapters that support delayed execution.
 
 ```php
-use Yiisoft\Queue\Message\DelayEnvelope;
+use Yiisoft\Queue\Message\DelayData;
 
-$delayedMessage = new DelayEnvelope($message, 5 * 60); // 5 minutes delay
-$queue->push($delayedMessage);
+$message = $message->withMeta(new DelayData(5 * 60)); // 5 minutes delay
+$queue->push($message);
 ```
 
-**Important:** Adapters that support delaying will use the delay information from `DelayEnvelope` to schedule the message accordingly. Adapters that don't support delaying will **ignore the delay data** and process the message in the queue order.
+**Important:** Adapters that support delaying will use the delay information from `DelayData` to schedule the message accordingly. Adapters that don't support delaying will **ignore the delay data** and process the message in the queue order.
 
 
 ## Queue handling
@@ -83,10 +84,10 @@ yii queue:consume --all [queueName1 [queueName2 [...]]]
 
 ```php
 use Yiisoft\Queue\MessageStatus;
-use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\IdData;
 
 $pushedMessage = $queue->push($message);
-$id = IdEnvelope::fromMessage($pushedMessage)->getId();
+$id = IdData::fromMessage($pushedMessage)->id;
 
 if ($id === null) {
     throw new \RuntimeException('The adapter did not provide a message ID, status tracking is unavailable.');

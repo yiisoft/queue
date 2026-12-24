@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Yiisoft\Queue\Middleware\FailureHandling\Implementation;
 
 use InvalidArgumentException;
-use Yiisoft\Queue\Message\DelayEnvelope;
-use Yiisoft\Queue\Message\MessageInterface;
-use Yiisoft\Queue\Middleware\FailureHandling\FailureEnvelope;
+use Yiisoft\Queue\Message\DelayData;
+use Yiisoft\Queue\Message\Message;
+use Yiisoft\Queue\Middleware\FailureHandling\FailureData;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureHandlingRequest;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureHandlerInterface;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureMiddlewareInterface;
@@ -53,8 +53,8 @@ final class ExponentialDelayMiddleware implements FailureMiddlewareInterface
         if (!$this->suites($message)) {
             return $handler->handleFailure($request);
         }
-        $failure = new FailureEnvelope($message, $this->createNewMeta($message));
-        $result = $this->producer($request)->push(new DelayEnvelope($failure, $this->getDelay($failure)));
+        $message = $message->withMeta(new FailureData($this->createNewMeta($message)));
+        $result = $this->producer($request)->push($message->withMeta(new DelayData($this->getDelay($message))));
         return $request->withMessage($result);
     }
 
@@ -73,7 +73,7 @@ final class ExponentialDelayMiddleware implements FailureMiddlewareInterface
         }
     }
 
-    private function suites(MessageInterface $message): bool
+    private function suites(Message $message): bool
     {
         return $this->maxAttempts > $this->getAttempts($message);
     }
@@ -81,19 +81,19 @@ final class ExponentialDelayMiddleware implements FailureMiddlewareInterface
     /**
      * @return array<non-empty-string, int|float>
      */
-    private function createNewMeta(MessageInterface $message): array
+    private function createNewMeta(Message $message): array
     {
         return [self::META_KEY_DELAY . "-$this->id" => $this->getDelay($message), self::META_KEY_ATTEMPTS . "-$this->id" => $this->getAttempts($message) + 1];
     }
 
-    private function getAttempts(MessageInterface $message): int
+    private function getAttempts(Message $message): int
     {
-        return (int) FailureEnvelope::fromMessage($message)->getFailureMetaValue(self::META_KEY_ATTEMPTS . "-$this->id", 0);
+        return (int) FailureData::fromMessage($message)->getValue(self::META_KEY_ATTEMPTS . "-$this->id", 0);
     }
 
-    private function getDelay(MessageInterface $message): float
+    private function getDelay(Message $message): float
     {
-        $original = (float) FailureEnvelope::fromMessage($message)->getFailureMetaValue(self::META_KEY_DELAY . "-$this->id", 0);
+        $original = (float) FailureData::fromMessage($message)->getValue(self::META_KEY_DELAY . "-$this->id", 0);
         return min(($original <= 0 ? $this->delayInitial : $original) * $this->exponent, $this->delayMaximum);
     }
 }

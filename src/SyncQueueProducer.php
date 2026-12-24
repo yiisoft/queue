@@ -6,7 +6,7 @@ namespace Yiisoft\Queue;
 
 use BackedEnum;
 use Psr\Log\LoggerInterface;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Middleware\Push\PushMiddlewareConfig;
 use Yiisoft\Queue\Middleware\Push\PushMiddlewareDispatcher;
 use Yiisoft\Queue\Middleware\Push\SynchronousPushHandler;
@@ -43,7 +43,7 @@ final class SyncQueueProducer implements QueueProducerInterface
         return $this->queueName;
     }
 
-    public function push(MessageInterface $message): MessageInterface
+    public function push(Message $message): Message
     {
         $this->logger->debug('Preparing to push message with message type "{messageType}".', ['messageType' => $message->getType()]);
         $message = $this->dispatcher->dispatch($message);

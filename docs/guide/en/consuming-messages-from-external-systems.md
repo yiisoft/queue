@@ -15,7 +15,7 @@ External systems should produce the **same payload format** that `MessageSeriali
 
 ## 1. Message type contract (most important part)
 
-`yiisoft/queue` resolves a handler by message type (`MessageInterface::getType()`).
+`yiisoft/queue` resolves a handler by message type (`Message::getType()`).
 
 For external producers, you should not rely on PHP FQCN handler names as messages types. Prefer a stable short type and map that type to a handler callable in the consumer application configuration (see [Message handler: advanced setup](message-handler-advanced.md)).
 

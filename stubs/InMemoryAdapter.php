@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiisoft\Queue\Stubs;
 
 use Yiisoft\Queue\Adapter\AdapterInterface;
-use Yiisoft\Queue\Message\IdEnvelope;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\IdData;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\MessageStatus;
 
 use function count;
@@ -23,25 +23,25 @@ use function count;
 final class InMemoryAdapter implements AdapterInterface
 {
     /**
-     * @var MessageInterface[]
+     * @var Message[]
      */
     private array $messages = [];
     private int $current = 0;
 
     /**
-     * @return list<MessageInterface>
+     * @return list<Message>
      */
     public function getMessagesList(): array
     {
         return array_values($this->messages);
     }
 
-    public function push(MessageInterface $message): MessageInterface
+    public function push(Message $message): Message
     {
         $id = count($this->messages) + $this->current;
         $this->messages[] = $message;
 
-        return new IdEnvelope($message, $id);
+        return $message->withMeta(new IdData($id));
     }
 
     public function runExisting(callable $handlerCallback): void

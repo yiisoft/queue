@@ -8,14 +8,14 @@ Use this index when you need to customize internals: custom middleware, adapters
 - [Advanced queue names and providers](queue-names-advanced.md) — resolving named producer and consumer capabilities, composing providers, and implementing custom registries.
 - [Loops and worker processes](loops.md) — implementing custom runners, heartbeat hooks, and graceful shutdown (requires `pcntl`).
 - [Worker](worker.md) — resolving worker dependencies and starting workers.
-- [Performance tuning](performance-tuning.md) — profiling handlers, envelopes, and adapters.
+- [Performance tuning](performance-tuning.md) — profiling handlers, metadata, and adapters.
 
-## Middleware, envelopes, and handlers
+## Middleware, metadata, and handlers
 
 - [Middleware pipelines deep dive](middleware-pipelines.md) — dispatcher lifecycle, request mutations, and per-pipeline contracts.
 - [Callable definitions and middleware factories](callable-definitions-extended.md) — container-aware definitions for middleware factories.
 - [Error handling internals](error-handling-advanced.md) — failure pipeline flow, built-in components, and custom middleware.
-- [Envelope metadata and serialization](envelopes-metadata-internals.md) — metadata merging and what survives a round-trip.
+- [Message metadata and serialization](message-meta-internals.md) — metadata merging and what survives a round-trip.
 - [Handler resolver pipeline](message-handler-advanced.md) — alternative handler lookup strategies.
 
 ## Queue adapters and interoperability
