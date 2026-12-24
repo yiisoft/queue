@@ -5,7 +5,7 @@ Yii Queue uses middlewares to run custom logic around message pushing and messag
 A middleware is a piece of code that receives the message being pushed, or a request object wrapping it, and can
 either:
 
-- change what it received (for example, wrap the message into an envelope, or change the error handling behavior)
+- change what it received (for example, add metadata to the message, or change the error handling behavior)
   and continue the pipeline, or
 - stop the pipeline by returning without calling the next handler.
 
@@ -22,7 +22,7 @@ Common reasons to add middlewares:
 - **Logging and observability**
   You can log message ids, queue names, attempts, and failures in a consistent way.
 - **Modify the message payload**
-  You can obfuscate sensitive data, normalize payload, add extra fields required by consumers, or wrap a message into envelopes.
+  You can obfuscate sensitive data, normalize payload, add extra fields required by consumers, or enrich message metadata.
 - **Schedule**
   You can add delay when the adapter supports it. Routing to another queue is not done in a middleware: resolve the
   producer for that queue through `QueueProducerProviderInterface` instead, see [Queue names](queue-names.md).
@@ -77,7 +77,7 @@ The required interface depends on the pipeline:
 
 The push pipeline is executed when calling `QueueProducerInterface::push()`.
 
-Push middlewares receive the message and return a message, so they can wrap it into envelopes, add metadata,
+Push middlewares receive the message and return a message, so they can enrich metadata,
 obfuscate data, and so on.
 
 The adapter is not part of the pipeline: it is fixed when the producer is built, and the push pipeline ends with a
@@ -90,9 +90,9 @@ final handler that pushes through it (`AdapterPushHandler` for `AsyncQueueProduc
 Implement `PushMiddlewareInterface` and return the message to pass down the pipeline:
 
 ```php
-public function processPush(MessageInterface $message, PushHandlerInterface $handler): MessageInterface
+public function processPush(Message $message, PushHandlerInterface $handler): Message
 {
-    return $handler->handlePush(new MyEnvelope($message));
+    return $handler->handlePush($message->withMeta(['trace-id' => $this->traceId]));
 }
 ```
 

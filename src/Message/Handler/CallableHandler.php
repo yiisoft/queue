@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Message\Handler;
 
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 
 /**
  * Handles a message by invoking the given callable.
@@ -14,13 +14,13 @@ use Yiisoft\Queue\Message\MessageInterface;
 final class CallableHandler implements HandlerInterface
 {
     /**
-     * @param callable(MessageInterface): void $handler Callable invoked to handle a message.
+     * @param callable(Message): void $handler Callable invoked to handle a message.
      */
     public function __construct(
         private readonly mixed $handler,
     ) {}
 
-    public function handle(MessageInterface $message): void
+    public function handle(Message $message): void
     {
         ($this->handler)($message);
     }

@@ -11,15 +11,15 @@ Status tracking support depends on the adapter. If an adapter doesn't support st
 
 ## Getting a message ID
 
-`QueueProducerInterface::push()` returns a `MessageInterface`. When the adapter supports IDs, the returned message is typically wrapped into an `IdEnvelope`, which stores the ID in message metadata.
+`QueueProducerInterface::push()` returns a `Message`. When the adapter supports IDs, the ID is stored in the message metadata by `IdData` and can be read from the returned message.
 
 To read the ID:
 
 ```php
-use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\IdData;
 
 $pushedMessage = $queue->push($message);
-$id = IdEnvelope::fromMessage($pushedMessage)->getId();
+$id = IdData::fromMessage($pushedMessage)->id;
 ```
 
 If `$id` is `null`, the current adapter didn't provide an ID and you can't query a status.
@@ -52,10 +52,10 @@ $statusKey = $status->key(); // "not-found", "waiting", "reserved" or "done"
 
 ```php
 use Yiisoft\Queue\MessageStatus;
-use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\IdData;
 
 $pushedMessage = $queue->push($message);
-$id = IdEnvelope::fromMessage($pushedMessage)->getId();
+$id = IdData::fromMessage($pushedMessage)->id;
 
 if ($id === null) {
     throw new \RuntimeException('The adapter did not provide a message ID, status tracking is unavailable.');

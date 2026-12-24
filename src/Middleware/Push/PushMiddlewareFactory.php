@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Middleware\Push;
 
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Middleware\InvalidMiddlewareDefinitionException;
 use Yiisoft\Queue\Middleware\MiddlewareFactory;
 
@@ -25,15 +25,15 @@ final class PushMiddlewareFactory extends MiddlewareFactory implements PushMiddl
      *
      * - A middleware object.
      * - A name of a middleware class. The middleware instance will be obtained from container and executed.
-     * - A callable with `function(MessageInterface $message, PushHandlerInterface $handler):
-     *     MessageInterface` signature.
+     * - A callable with `function(Message $message, PushHandlerInterface $handler):
+     *     Message` signature.
      * - A controller handler action in format `[TestController::class, 'index']`. `TestController` instance will
      *   be created and `index()` method will be executed.
      * - A function returning a middleware. The middleware returned will be executed.
      *
      * For handler action and callable
      * typed parameters are automatically injected using dependency injection container.
-     * Current message and handler could be obtained by type-hinting for {@see MessageInterface}
+     * Current message and handler could be obtained by type-hinting for {@see Message}
      * and {@see PushHandlerInterface}.
      *
      * @throws InvalidMiddlewareDefinitionException
@@ -77,10 +77,10 @@ final class PushMiddlewareFactory extends MiddlewareFactory implements PushMiddl
                 $this->callback = $callback;
             }
 
-            public function processPush(MessageInterface $message, PushHandlerInterface $handler): MessageInterface
+            public function processPush(Message $message, PushHandlerInterface $handler): Message
             {
                 $response = ($this->callback)($message, $handler);
-                if ($response instanceof MessageInterface) {
+                if ($response instanceof Message) {
                     return $response;
                 }
 

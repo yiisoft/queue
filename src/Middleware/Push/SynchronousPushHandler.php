@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Middleware\Push;
 
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Worker\WorkerInterface;
 
 /**
@@ -17,7 +17,7 @@ final class SynchronousPushHandler implements PushHandlerInterface
         private readonly string $queueName,
     ) {}
 
-    public function handlePush(MessageInterface $message): MessageInterface
+    public function handlePush(Message $message): Message
     {
         $this->worker->process($message, $this->queueName);
 

@@ -11,7 +11,7 @@ This guide covers recommended practices for building reliable and maintainable q
 ```php
 final class ProcessPaymentHandler implements HandlerInterface
 {
-    public function handle(MessageInterface $message): void
+    public function handle(Message $message): void
     {
         $paymentId = $message->getPayload()['paymentId'];
         
@@ -26,7 +26,7 @@ final class ProcessPaymentHandler implements HandlerInterface
 ```php
 final class ProcessPaymentHandler implements HandlerInterface
 {
-    public function handle(MessageInterface $message): void
+    public function handle(Message $message): void
     {
         $paymentId = $message->getPayload()['paymentId'];
         
@@ -62,7 +62,7 @@ final class ProcessPaymentHandler implements HandlerInterface
 {
     private array $processedIds = [];
 
-    public function handle(MessageInterface $message): void
+    public function handle(Message $message): void
     {
         $paymentId = $message->getPayload()['paymentId'];
 
@@ -82,7 +82,7 @@ final class ProcessPaymentHandler implements HandlerInterface
 ```php
 final class ProcessPaymentHandler implements HandlerInterface
 {
-    public function handle(MessageInterface $message): void
+    public function handle(Message $message): void
     {
         $paymentId = $message->getPayload()['paymentId'];
 
@@ -110,7 +110,7 @@ final class ProcessPaymentHandler implements HandlerInterface
 #### Bad
 
 ```php
-public function handle(MessageInterface $message): void
+public function handle(Message $message): void
 {
     try {
         $this->service->process($message->getPayload());
@@ -123,7 +123,7 @@ public function handle(MessageInterface $message): void
 #### Good
 
 ```php
-public function handle(MessageInterface $message): void
+public function handle(Message $message): void
 {
     $this->service->process($message->getPayload());
     // Exception will trigger failure handling
@@ -275,7 +275,7 @@ See [Message handler](message-handler.md) for details.
 // Metrics collection in every handler
 final class EmailHandler implements HandlerInterface
 {
-    public function handle(MessageInterface $message): void
+    public function handle(Message $message): void
     {
         $start = microtime(true);
         $this->sendEmail($message->getPayload());
@@ -328,7 +328,7 @@ $this->logger->info('Queued task');
 
 ```php
 $pushedMessage = $queue->push($message);
-$id = $pushedMessage->getMeta()[IdEnvelope::META_ID] ?? null;
+$id = IdData::fromMessage($pushedMessage)->id;
 
 $this->logger->info('Queued task', [
     'messageId' => $id,
@@ -344,7 +344,7 @@ $this->logger->info('Queued task', [
 
 #### More info
 
-See [Envelopes](envelopes.md) for details on `IdEnvelope`.
+See [Message metadata](message-meta.md) for details on `IdData`.
 
 ### Set up alerts for failed messages
 
@@ -520,7 +520,7 @@ final class ProcessPaymentHandlerTest extends TestCase
 #### Bad
 
 ```php
-public function handle(MessageInterface $message): void
+public function handle(Message $message): void
 {
     $payload = $message->getPayload();
     
@@ -532,7 +532,7 @@ public function handle(MessageInterface $message): void
 #### Good
 
 ```php
-public function handle(MessageInterface $message): void
+public function handle(Message $message): void
 {
     $payload = $message->getPayload();
     
@@ -556,7 +556,7 @@ public function handle(MessageInterface $message): void
 #### Bad
 
 ```php
-public function handle(MessageInterface $message): void
+public function handle(Message $message): void
 {
     $payload = $message->getPayload();
     
@@ -568,7 +568,7 @@ public function handle(MessageInterface $message): void
 #### Good
 
 ```php
-public function handle(MessageInterface $message): void
+public function handle(Message $message): void
 {
     $payload = $message->getPayload();
     

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Yiisoft\Queue\Tests\Unit\Stubs;
 
 use PHPUnit\Framework\TestCase;
-use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\IdData;
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\MessageStatus;
 use Yiisoft\Queue\Stubs\InMemoryAdapter;
 
@@ -17,40 +17,34 @@ final class InMemoryAdapterTest extends TestCase
     {
         $adapter = new InMemoryAdapter();
 
-        $envelope1 = $adapter->push(new GenericMessage('test', 'a'));
-        $envelope2 = $adapter->push(new GenericMessage('test', 'b'));
-        $envelope3 = $adapter->push(new GenericMessage('test', 'c'));
+        $message1 = $adapter->push(new GenericMessage('test', 'a'));
+        $message2 = $adapter->push(new GenericMessage('test', 'b'));
+        $message3 = $adapter->push(new GenericMessage('test', 'c'));
 
-        $this->assertInstanceOf(IdEnvelope::class, $envelope1);
-        $this->assertInstanceOf(IdEnvelope::class, $envelope2);
-        $this->assertInstanceOf(IdEnvelope::class, $envelope3);
-
-        $this->assertSame(0, $envelope1->getId());
-        $this->assertSame('a', $envelope1->getMessage()->getPayload());
-        $this->assertSame(1, $envelope2->getId());
-        $this->assertSame('b', $envelope2->getMessage()->getPayload());
-        $this->assertSame(2, $envelope3->getId());
-        $this->assertSame('c', $envelope3->getMessage()->getPayload());
+        $this->assertSame(0, IdData::fromMessage($message1)->id);
+        $this->assertSame('a', $message1->getPayload());
+        $this->assertSame(1, IdData::fromMessage($message2)->id);
+        $this->assertSame('b', $message2->getPayload());
+        $this->assertSame(2, IdData::fromMessage($message3)->id);
+        $this->assertSame('c', $message3->getPayload());
     }
 
     public function testStatusWaitingForPushedMessage(): void
     {
         $adapter = new InMemoryAdapter();
-        $envelope = $adapter->push(new GenericMessage('test', null));
+        $message = $adapter->push(new GenericMessage('test', null));
 
-        $this->assertInstanceOf(IdEnvelope::class, $envelope);
-        $this->assertSame(MessageStatus::WAITING, $adapter->status($envelope->getId()));
+        $this->assertSame(MessageStatus::WAITING, $adapter->status(IdData::fromMessage($message)->id));
     }
 
     public function testStatusDoneAfterProcessing(): void
     {
         $adapter = new InMemoryAdapter();
-        $envelope = $adapter->push(new GenericMessage('test', null));
+        $message = $adapter->push(new GenericMessage('test', null));
 
         $adapter->runExisting(static fn() => true);
 
-        $this->assertInstanceOf(IdEnvelope::class, $envelope);
-        $this->assertSame(MessageStatus::DONE, $adapter->status($envelope->getId()));
+        $this->assertSame(MessageStatus::DONE, $adapter->status(IdData::fromMessage($message)->id));
     }
 
     public function testStatusNotFoundForNonExistentId(): void
@@ -70,10 +64,12 @@ final class InMemoryAdapterTest extends TestCase
     public function testStatusAcceptsStringId(): void
     {
         $adapter = new InMemoryAdapter();
-        $envelope = $adapter->push(new GenericMessage('test', null));
+        $message = $adapter->push(new GenericMessage('test', null));
 
-        $this->assertInstanceOf(IdEnvelope::class, $envelope);
-        $this->assertSame(MessageStatus::WAITING, $adapter->status((string) $envelope->getId()));
+        $this->assertSame(
+            MessageStatus::WAITING,
+            $adapter->status((string) IdData::fromMessage($message)->id),
+        );
     }
 
     public function testRunExistingProcessesAllMessages(): void
@@ -85,7 +81,7 @@ final class InMemoryAdapterTest extends TestCase
 
         $processed = [];
         $adapter->runExisting(
-            static function (MessageInterface $message) use (&$processed): bool {
+            static function (Message $message) use (&$processed): bool {
                 $processed[] = $message->getPayload();
                 return true;
             },
@@ -103,7 +99,7 @@ final class InMemoryAdapterTest extends TestCase
 
         $processed = [];
         $adapter->runExisting(
-            static function (MessageInterface $message) use (&$processed): bool {
+            static function (Message $message) use (&$processed): bool {
                 $processed[] = $message->getPayload();
                 return false;
             },
@@ -147,11 +143,10 @@ final class InMemoryAdapterTest extends TestCase
         $adapter->push(new GenericMessage('test', null));
         $adapter->runExisting(static fn() => true);
 
-        $envelope = $adapter->push(new GenericMessage('test', null));
+        $message = $adapter->push(new GenericMessage('test', null));
 
-        $this->assertInstanceOf(IdEnvelope::class, $envelope);
-        $this->assertSame(1, $envelope->getId());
-        $this->assertSame(MessageStatus::WAITING, $adapter->status($envelope->getId()));
+        $this->assertSame(1, IdData::fromMessage($message)->id);
+        $this->assertSame(MessageStatus::WAITING, $adapter->status(IdData::fromMessage($message)->id));
     }
 
     public function testSubscribeProcessesExistingMessages(): void
@@ -162,7 +157,7 @@ final class InMemoryAdapterTest extends TestCase
 
         $processed = [];
         $adapter->subscribe(
-            static function (MessageInterface $message) use (&$processed): bool {
+            static function (Message $message) use (&$processed): bool {
                 $processed[] = $message->getPayload();
                 return true;
             },

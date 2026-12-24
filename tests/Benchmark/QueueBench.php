@@ -8,13 +8,13 @@ use Generator;
 use PhpBench\Attributes\ParamProviders;
 use Psr\Log\NullLogger;
 use Yiisoft\Queue\Cli\SimpleLoop;
-use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\IdData;
 use Yiisoft\Queue\Message\GenericMessage;
 use Yiisoft\Queue\Message\Serializer\JsonMessageEncoder;
 use Yiisoft\Queue\Message\Serializer\MessageSerializer;
 use Yiisoft\Queue\Middleware\Consume\ConsumeMiddlewareDispatcher;
 use Yiisoft\Queue\Middleware\Consume\ConsumeMiddlewareFactory;
-use Yiisoft\Queue\Middleware\FailureHandling\FailureEnvelope;
+use Yiisoft\Queue\Middleware\FailureHandling\FailureData;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureMiddlewareDispatcher;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureMiddlewareFactory;
 use Yiisoft\Queue\Middleware\Push\PushMiddlewareConfig;
@@ -68,14 +68,10 @@ final class QueueBench
     public function providePush(): Generator
     {
         yield 'simple' => ['message' => new GenericMessage('foo', 'bar')];
-        yield 'with envelopes' => [
-            'message' => new FailureEnvelope(
-                new IdEnvelope(
-                    new GenericMessage('foo', 'bar'),
-                    'test id',
-                ),
-                ['failure-1' => ['a', 'b', 'c']],
-            ),
+        yield 'with meta data' => [
+            'message' => (new GenericMessage('foo', 'bar'))
+                ->withMeta(new IdData('test id'))
+                ->withMeta(new FailureData(['failure-1' => ['a', 'b', 'c']])),
         ];
     }
 
@@ -88,15 +84,11 @@ final class QueueBench
     public function provideConsume(): Generator
     {
         yield 'simple mapping' => ['message' => $this->serializer->serialize(new GenericMessage('foo', 'bar'))];
-        yield 'with envelopes mapping' => [
+        yield 'with meta data mapping' => [
             'message' => $this->serializer->serialize(
-                new FailureEnvelope(
-                    new IdEnvelope(
-                        new GenericMessage('foo', 'bar'),
-                        'test id',
-                    ),
-                    ['failure-1' => ['a', 'b', 'c']],
-                ),
+                (new GenericMessage('foo', 'bar'))
+                    ->withMeta(new IdData('test id'))
+                    ->withMeta(new FailureData(['failure-1' => ['a', 'b', 'c']])),
             ),
         ];
     }

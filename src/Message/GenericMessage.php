@@ -7,11 +7,11 @@ namespace Yiisoft\Queue\Message;
 use InvalidArgumentException;
 
 /**
- * A general-purpose immutable {@see MessageInterface} implementation that holds a message type and its payload data.
+ * A general-purpose immutable {@see Message} implementation that holds a message type and its payload data.
  *
  * Prefer creating custom message classes that better express your domain.
  *
- * @phpstan-import-type MessagePayload from MessageInterface
+ * @phpstan-import-type MessagePayload from Message
  */
 final class GenericMessage extends Message
 {

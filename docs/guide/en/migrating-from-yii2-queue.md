@@ -17,7 +17,7 @@ and more structured than the old one allowing better maintenance.
 There was a concept in [yiisoft/yii2-queue] called `Job`: you had to push it to the queue, and it was handled after
 being consumed. In the new package, it is divided into two different concepts: a message and a handler.
 
-- A `Message` is a class implementing `MessageInterface`. It contains two types of data:
+- A `Message` is a class extending `Yiisoft\Queue\Message\Message`. It contains two types of data:
     - Type. A non-empty string. The worker uses it to find the right handler for a message.
     - Payload. Any serializable data that should be used by the message handler.
     

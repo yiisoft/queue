@@ -11,7 +11,7 @@ use Psr\Log\LoggerInterface;
 use Yiisoft\Test\Support\Container\SimpleContainer;
 use Yiisoft\Test\Support\Log\SimpleLogger;
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Middleware\Consume\ConsumeMiddlewareDispatcher;
 use Yiisoft\Queue\Middleware\Consume\ConsumeMiddlewareFactory;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureFinalHandler;
@@ -101,7 +101,7 @@ final class MiddlewareTest extends TestCase
             $consumeMiddlewareDispatcher,
             $failureMiddlewareDispatcher,
             new HandlerResolver(
-                ['test' => static function (MessageInterface $message) use (&$handledMessage): void {
+                ['test' => static function (Message $message) use (&$handledMessage): void {
                     $handledMessage = $message;
                 }],
                 $container,
@@ -111,7 +111,7 @@ final class MiddlewareTest extends TestCase
         $message = new GenericMessage('test', ['initial']);
         $worker->process($message, 'test-queue');
 
-        self::assertInstanceOf(MessageInterface::class, $handledMessage);
+        self::assertInstanceOf(Message::class, $handledMessage);
         self::assertEquals($stack, $handledMessage->getPayload());
     }
 
@@ -121,7 +121,7 @@ final class MiddlewareTest extends TestCase
         $this->expectExceptionObject($exception);
 
         $message = new GenericMessage('simple', null);
-        $queueCallback = static fn(MessageInterface $message): MessageInterface => $message;
+        $queueCallback = static fn(Message $message): Message => $message;
         $queue = $this->createMock(QueueProducerInterface::class);
         $container = new SimpleContainer([SendAgainMiddleware::class => new SendAgainMiddleware('test-container', 1, $queue)]);
 

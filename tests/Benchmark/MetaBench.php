@@ -6,10 +6,10 @@ namespace Yiisoft\Queue\Tests\Benchmark;
 
 use Generator;
 use PhpBench\Attributes\ParamProviders;
-use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\IdData;
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Message\MessageInterface;
-use Yiisoft\Queue\Middleware\FailureHandling\FailureEnvelope;
+use Yiisoft\Queue\Message\Message;
+use Yiisoft\Queue\Middleware\FailureHandling\FailureData;
 
 final class MetaBench
 {
@@ -23,48 +23,48 @@ final class MetaBench
     }
 
     /**
-     * Create metadata as an object and read its value immediately.
+     * Create metadata as a data object and read its value immediately.
      */
-    public function benchEnvelopeRead(): void
+    public function benchDataRead(): void
     {
-        $message = new IdEnvelope(new GenericMessage('foo', 'bar'), 1);
-        $id = $message->getId();
+        $message = (new GenericMessage('foo', 'bar'))->withMeta(new IdData(1));
+        $id = IdData::fromMessage($message)->id;
     }
 
     /**
-     * Create metadata as an array and read its value from an envelope object.
+     * Create metadata as an array and read its value from a data object.
      */
-    public function benchEnvelopeReadRestored(): void
+    public function benchDataReadRestored(): void
     {
-        $message = IdEnvelope::fromMessage((new GenericMessage('foo', 'bar'))->withMeta(['id' => 1]));
-        $id = $message->getId();
+        $data = IdData::fromMessage((new GenericMessage('foo', 'bar'))->withMeta(['id' => 1]));
+        $id = $data->id;
     }
 
-    public function provideEnvelopeStack(): Generator
+    public function provideDataStack(): Generator
     {
         $config = [1 => 'one', 5 => 'five', 15 => 'fifteen'];
-        $message = new IdEnvelope(new GenericMessage('foo', 'bar'), 1);
+        $message = (new GenericMessage('foo', 'bar'))->withMeta(new IdData(1));
 
         for ($i = 1; $i <= max(...array_keys($config)); $i++) {
             if (isset($config[$i])) {
                 yield $config[$i] => ['message' => $message];
             }
-            $message = new FailureEnvelope($message, ["fail$i" => "fail$i"]);
+            $message = $message->withMeta(new FailureData(["fail$i" => "fail$i"]));
         }
     }
 
     /**
-     * Read metadata value from an envelope object restored from an envelope stacks of different depth
+     * Read metadata value from a data object restored from a message with meta of different depth
      *
-     * @param array{message: MessageInterface} $params
+     * @param array{message: Message} $params
      */
-    #[ParamProviders('provideEnvelopeStack')]
-    public function benchEnvelopeReadFromStack(array $params): void
+    #[ParamProviders('provideDataStack')]
+    public function benchDataReadFromStack(array $params): void
     {
-        $id = IdEnvelope::fromMessage($params['message'])->getId();
+        $id = IdData::fromMessage($params['message'])->id;
     }
 
-    public function provideEnvelopeStackCounts(): Generator
+    public function provideDataStackCounts(): Generator
     {
         yield 'one' => [1];
         yield 'three' => [3];
@@ -72,16 +72,16 @@ final class MetaBench
     }
 
     /**
-     * Create envelope stack with the given depth
+     * Create metadata stack with the given depth
      *
      * @param array{0: int} $params
      */
-    #[ParamProviders('provideEnvelopeStackCounts')]
-    public function benchEnvelopeStackCreation(array $params): void
+    #[ParamProviders('provideDataStackCounts')]
+    public function benchDataStackCreation(array $params): void
     {
         $message = new GenericMessage('foo', 'bar');
         for ($i = 0; $i < $params[0]; $i++) {
-            $message = new FailureEnvelope($message, ["fail$i" => "fail$i"]);
+            $message = $message->withMeta(new FailureData(["fail$i" => "fail$i"]));
         }
     }
 
@@ -90,12 +90,12 @@ final class MetaBench
      *
      * @param array{0: int} $params
      */
-    #[ParamProviders('provideEnvelopeStackCounts')]
+    #[ParamProviders('provideDataStackCounts')]
     public function benchMetaArrayCreation(array $params): void
     {
-        $meta = [FailureEnvelope::META_FAILURE => []];
+        $meta = [FailureData::META_KEY => []];
         for ($i = 0; $i < $params[0]; $i++) {
-            $meta[FailureEnvelope::META_FAILURE]["fail$i"] = "fail$i";
+            $meta[FailureData::META_KEY]["fail$i"] = "fail$i";
         }
         $message = (new GenericMessage('foo', 'bar'))->withMeta($meta);
     }

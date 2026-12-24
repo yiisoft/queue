@@ -12,10 +12,9 @@ use Yiisoft\Test\Support\Log\SimpleLogger;
 use Yiisoft\Queue\Exception\MessageFailureException;
 use Yiisoft\Queue\Message\Handler\HandlerNotFoundException;
 use Yiisoft\Queue\Message\Handler\HandlerResolver;
-use Yiisoft\Queue\Message\Envelope;
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Message\IdEnvelope;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\IdData;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Middleware\Consume\ConsumeHandlerInterface;
 use Yiisoft\Queue\Middleware\Consume\ConsumeMiddlewareDispatcher;
 use Yiisoft\Queue\Middleware\Consume\ConsumeMiddlewareFactoryInterface;
@@ -36,7 +35,7 @@ final class WorkerTest extends TestCase
     {
         $message = new GenericMessage('simple', ['test-data']);
         $logger = new SimpleLogger();
-        $handlerResolver = $this->createHandlerResolver($message, static function (MessageInterface $message): void {
+        $handlerResolver = $this->createHandlerResolver($message, static function (Message $message): void {
             FakeHandler::$processedMessages[] = $message;
         });
 
@@ -144,38 +143,30 @@ final class WorkerTest extends TestCase
         $worker->process($message, $queueName);
     }
 
-    public function testHandlerReceivesTheMessageAndNotTheEnvelopeAroundIt(): void
+    public function testHandlerReceivesTheMessageWithMeta(): void
     {
-        $message = new GenericMessage('simple', ['test-data']);
-        $envelope = new IdEnvelope($message, 'id-42');
+        $message = (new GenericMessage('simple', ['test-data']))->withMeta(new IdData('id-42'));
 
         $received = null;
         $handlerResolver = $this->createHandlerResolver(
             $message,
-            static function (MessageInterface $message) use (&$received): void {
+            static function (Message $message) use (&$received): void {
                 $received = $message;
             },
         );
 
-        $this->createWorkerByParams($handlerResolver)->process($envelope, 'test-queue');
+        $this->createWorkerByParams($handlerResolver)->process($message, 'test-queue');
 
-        // The handler is registered for the message type and gets that message, whatever the
-        // adapter wrapped it in on the way back.
         $this->assertInstanceOf(GenericMessage::class, $received);
-        $this->assertNotInstanceOf(Envelope::class, $received);
         $this->assertSame($message->getType(), $received->getType());
         $this->assertSame($message->getPayload(), $received->getPayload());
-
-        // What the envelope carried comes with it, so a handler that logs or de-duplicates on
-        // the id still has one.
-        $this->assertSame($envelope->getMeta(), $received->getMeta());
-        $this->assertSame('id-42', IdEnvelope::fromMessage($received)->getId());
+        $this->assertSame($message->getMeta(), $received->getMeta());
+        $this->assertSame('id-42', IdData::fromMessage($received)->id);
     }
 
-    public function testConsumeMiddlewareStillSeesTheEnvelope(): void
+    public function testConsumeMiddlewareSeesTheMessageWithMeta(): void
     {
-        $message = new GenericMessage('simple', null);
-        $envelope = new IdEnvelope($message, 'id-42');
+        $message = (new GenericMessage('simple', null))->withMeta(new IdData('id-42'));
 
         $seenByMiddleware = null;
         /** @var ConsumeMiddlewareInterface&MockObject $consumeMiddleware */
@@ -198,22 +189,20 @@ final class WorkerTest extends TestCase
         $receivedByHandler = null;
         $handlerResolver = $this->createHandlerResolver(
             $message,
-            static function (MessageInterface $message) use (&$receivedByHandler): void {
+            static function (Message $message) use (&$receivedByHandler): void {
                 $receivedByHandler = $message;
             },
         );
 
         $worker = $this->createWorkerByParams($handlerResolver, new NullLogger(), $consumeDispatcher);
-        $worker->process($envelope, 'test-queue');
+        $worker->process($message, 'test-queue');
 
-        // Unwrapping happens at the last step, so middleware keep the envelope itself, and only
-        // the handler is given the message — with the meta the envelope carried.
-        $this->assertSame($envelope, $seenByMiddleware);
-        $this->assertNotInstanceOf(Envelope::class, $receivedByHandler);
-        $this->assertSame('id-42', IdEnvelope::fromMessage($receivedByHandler)->getId());
+        $this->assertSame($message, $seenByMiddleware);
+        $this->assertSame($message, $receivedByHandler);
+        $this->assertSame('id-42', IdData::fromMessage($receivedByHandler)->id);
     }
 
-    private function createHandlerResolver(MessageInterface $message, callable $handler): HandlerResolver
+    private function createHandlerResolver(Message $message, callable $handler): HandlerResolver
     {
         $container = new SimpleContainer();
 

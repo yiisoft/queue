@@ -43,20 +43,21 @@ This document covers advanced internals of the failure handling pipeline, built-
 
 7. The worker wraps and rethrows
 
-    If the failure pipeline itself ends with an exception, `Worker::process()` wraps it into `Yiisoft\Queue\Exception\MessageFailureException` (including message id from `IdEnvelope` metadata when available) and throws it.
+    If the failure pipeline itself ends with an exception, `Worker::process()` wraps it into `Yiisoft\Queue\Exception\MessageFailureException` (including message id from `IdData` metadata when available) and throws it.
 
 ## Built-in failure handling components
 
 This package ships the following built-in failure handling components.
 
-### FailureEnvelope
+### FailureData
 
-Class: `Yiisoft\Queue\Middleware\FailureHandling\FailureEnvelope`
+Class: `Yiisoft\Queue\Middleware\FailureHandling\FailureData`
 
 Behavior:
 
-- An envelope that stores failure-related metadata under the `yii-failure` key.
+- A metadata data object that stores failure-related metadata under the `FailureData::META_KEY` key (`"yii-failure"`).
 - Built-in failure middlewares use it to persist retry counters / delay parameters across retries.
+- Applied via `$message->withMeta(new FailureData([...]))`; deep-merges new values with existing failure metadata.
 
 ### FailureFinalHandler
 
@@ -81,7 +82,7 @@ Behavior:
 All you need is to implement the `FailureMiddlewareInterface` and add your implementation definition to the [configuration](error-handling.md#configuration).
 This interface has the only method `processFailure` with these parameters:
 - [`FailureHandlingRequest $request`](../../../src/Middleware/FailureHandling/FailureHandlingRequest.php) - a request for a message handling. It consists of
-    - a [message](../../../src/Message/MessageInterface.php)
+    - a [message](../../../src/Message/Message.php)
     - a `Throwable $exception` object thrown on the `request` handling
     - the logical queue name the message came from
 - `FailureHandlerInterface $handler` - failure strategy pipeline continuation. Your Middleware should call `$handler->handleFailure($request)` when the middleware itself should not interrupt failure pipeline execution.
