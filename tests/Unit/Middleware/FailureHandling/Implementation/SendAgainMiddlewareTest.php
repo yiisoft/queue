@@ -74,7 +74,7 @@ final class SendAgainMiddlewareTest extends TestCase
                 true,
                 [],
                 [
-                    self::KEY_EXPONENTIAL_DELAY => self::EXPONENTIAL_STRATEGY_DELAY_INITIAL * self::EXPONENTIAL_STRATEGY_EXPONENT,
+                    self::KEY_EXPONENTIAL_DELAY => self::EXPONENTIAL_STRATEGY_DELAY_INITIAL,
                     self::KEY_EXPONENTIAL_ATTEMPTS => 1,
                 ],
             ],
