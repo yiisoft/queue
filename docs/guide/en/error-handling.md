@@ -105,7 +105,7 @@ It's configured via constructor parameters, too. Here they are:
 - `maxAttempts` - Maximum attempts count for this strategy with the given $id before it will give up.
  - `delayInitial` - The delay applied to a message on the first failure. It must be a positive float. 
  - `delayMaximum` - The maximum delay which can be applied to a single message. Must be above the `delayInitial`.
- - `exponent` - Message handling delay will be multiplied by exponent each time it fails.
+ - `exponent` - The delay will be multiplied by exponent on each subsequent failure.
  - `queue` - An optional `QueueProducerInterface` retry destination. When it is `null`, the originating queue name is resolved through `producerProvider`.
  - `producerProvider` - The `QueueProducerProviderInterface` used for that source-producer lookup.
 
