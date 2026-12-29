@@ -18,8 +18,8 @@ final class MetaBench
      */
     public function benchArrayRead(): void
     {
-        $message = (new GenericMessage('foo', 'bar'))->withMeta(['id' => 1]);
-        $id = $message->getMeta()['id'];
+        $message = (new GenericMessage('foo', 'bar'))->withMeta([IdData::META_KEY => 1]);
+        $id = $message->getMeta()[IdData::META_KEY];
     }
 
     /**
@@ -36,7 +36,7 @@ final class MetaBench
      */
     public function benchDataReadRestored(): void
     {
-        $data = IdData::fromMessage((new GenericMessage('foo', 'bar'))->withMeta(['id' => 1]));
+        $data = IdData::fromMessage((new GenericMessage('foo', 'bar'))->withMeta([IdData::META_KEY => 1]));
         $id = $data->id;
     }
 
