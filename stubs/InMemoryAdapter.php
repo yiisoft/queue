@@ -41,7 +41,7 @@ final class InMemoryAdapter implements AdapterInterface
         $id = count($this->messages) + $this->current;
         $this->messages[] = $message;
 
-        return new IdEnvelope($message, $id);
+        return (new IdEnvelope($message, $id))->toMessage();
     }
 
     public function runExisting(callable $handlerCallback): void

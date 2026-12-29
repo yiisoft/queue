@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiisoft\Queue\Middleware\FailureHandling\Implementation;
 
 use InvalidArgumentException;
-use Yiisoft\Queue\Message\MessageInterface;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureEnvelope;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureHandlingRequest;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureHandlerInterface;
@@ -35,14 +34,15 @@ final class SendAgainMiddleware implements FailureMiddlewareInterface
 
     public function processFailure(FailureHandlingRequest $request, FailureHandlerInterface $handler): FailureHandlingRequest
     {
-        $message = $request->getMessage();
-        if (!$this->suits($message)) {
+        $envelope = FailureEnvelope::fromMessage($request->getMessage());
+        if (!$this->suits($envelope)) {
             return $handler->handleFailure($request);
         }
-        $envelope = new FailureEnvelope($message, [$this->getMetaKey() => $this->getAttempts($message) + 1]);
+
+        $updatedEnvelope = new FailureEnvelope($envelope, [$this->getMetaKey() => $this->getAttempts($envelope) + 1]);
         $producer = $this->targetQueue ?? $this->sourceProducer($request);
-        $envelope = $producer->push($envelope);
-        return $request->withMessage($envelope);
+        $message = $producer->push($updatedEnvelope);
+        return $request->withMessage($message);
     }
 
     private function sourceProducer(FailureHandlingRequest $request): QueueProducerInterface
@@ -57,14 +57,14 @@ final class SendAgainMiddleware implements FailureMiddlewareInterface
         }
     }
 
-    private function suits(MessageInterface $message): bool
+    private function suits(FailureEnvelope $envelope): bool
     {
-        return $this->getAttempts($message) < $this->maxAttempts;
+        return $this->getAttempts($envelope) < $this->maxAttempts;
     }
 
-    private function getAttempts(MessageInterface $message): int
+    private function getAttempts(FailureEnvelope $envelope): int
     {
-        return max(0, (int) FailureEnvelope::fromMessage($message)->getFailureMetaValue($this->getMetaKey(), 0));
+        return max(0, (int) $envelope->getFailureMetaValue($this->getMetaKey(), 0));
     }
 
     private function getMetaKey(): string

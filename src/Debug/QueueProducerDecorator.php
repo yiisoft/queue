@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Debug;
 
+use Yiisoft\Queue\Message\Envelope;
 use Yiisoft\Queue\Message\MessageInterface;
 use Yiisoft\Queue\MessageStatus;
 use Yiisoft\Queue\QueueProducerInterface;
 
+/**
+ * Producer decorator collecting pushed messages for debug.
+ */
 final class QueueProducerDecorator implements QueueProducerInterface
 {
     public function __construct(private readonly QueueProducerInterface $queue, private readonly QueueCollector $collector) {}
@@ -21,7 +25,7 @@ final class QueueProducerDecorator implements QueueProducerInterface
         return $result;
     }
 
-    public function push(MessageInterface $message): MessageInterface
+    public function push(Envelope|MessageInterface $message): MessageInterface
     {
         /** @var array{function: string, file: string, line: int} $stack */
         $stack = debug_backtrace()[0];

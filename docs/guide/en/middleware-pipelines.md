@@ -5,7 +5,7 @@ Yii Queue uses middlewares to run custom logic around message pushing and messag
 A middleware is a piece of code that receives the message being pushed, or a request object wrapping it, and can
 either:
 
-- change what it received (for example, wrap the message into an envelope, or change the error handling behavior)
+- change what it received (for example, add metadata using an envelope, or change the error handling behavior)
   and continue the pipeline, or
 - stop the pipeline by returning without calling the next handler.
 
@@ -22,7 +22,8 @@ Common reasons to add middlewares:
 - **Logging and observability**
   You can log message ids, queue names, attempts, and failures in a consistent way.
 - **Modify the message payload**
-  You can obfuscate sensitive data, normalize payload, add extra fields required by consumers, or wrap a message into envelopes.
+  You can obfuscate sensitive data, normalize payload, add extra fields required by consumers, or add metadata using
+  envelopes.
 - **Schedule**
   You can add delay when the adapter supports it. Routing to another queue is not done in a middleware: resolve the
   producer for that queue through `QueueProducerProviderInterface` instead, see [Queue names](queue-names.md).
@@ -77,8 +78,8 @@ The required interface depends on the pipeline:
 
 The push pipeline is executed when calling `QueueProducerInterface::push()`.
 
-Push middlewares receive the message and return a message, so they can wrap it into envelopes, add metadata,
-obfuscate data, and so on.
+Push middlewares receive the message and return a message, so they can add metadata using envelopes, obfuscate data,
+and so on.
 
 The adapter is not part of the pipeline: it is fixed when the producer is built, and the push pipeline ends with a
 final handler that pushes through it (`AdapterPushHandler` for `AsyncQueueProducer`, `SynchronousPushHandler` for
@@ -96,6 +97,9 @@ public function processPush(MessageInterface $message, PushHandlerInterface $han
 }
 ```
 
+`PushHandlerInterface::handlePush()` accepts either a message or an envelope and converts the envelope via `toMessage()`
+before the next middleware or the final handler processes it.
+
 ## Consume pipeline
 
 The consume pipeline is executed by the worker while processing a message.
@@ -106,7 +110,8 @@ Consume middlewares are often used to modify the message and/or collect runtime 
 - Add correlation ids and include them into logs.
 - Convert thrown exceptions into domain-specific failures.
 
-The final handler of the consume pipeline invokes the resolved message handler.
+The final handler of the consume pipeline invokes the resolved message handler. `ConsumeRequest::withMessage()` accepts
+either a message or an envelope and converts the envelope via `toMessage()`.
 
 ## Failure handling pipeline
 
@@ -119,7 +124,8 @@ The pipeline receives a `FailureHandlingRequest` that contains:
 - the queue name
 
 The pipeline is selected by queue name; if there is no queue-specific pipeline configured,
-`FailureMiddlewareDispatcher::DEFAULT_PIPELINE` is used.
+`FailureMiddlewareDispatcher::DEFAULT_PIPELINE` is used. `FailureHandlingRequest::withMessage()` accepts either a
+message or an envelope and converts the envelope via `toMessage()`.
 
 See [Error handling on message processing](error-handling.md) for the step-by-step flow and built-in middlewares.
 

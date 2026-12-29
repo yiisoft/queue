@@ -21,7 +21,7 @@ final class IdEnvelope extends Envelope
 {
     public const META_ID = 'yii-id';
 
-    public function __construct(MessageInterface $message, string|int|null $id)
+    public function __construct(Envelope|MessageInterface $message, string|int|null $id)
     {
         if ($id === '') {
             $id = null;
@@ -30,7 +30,7 @@ final class IdEnvelope extends Envelope
         parent::__construct($message, [self::META_ID => $id]);
     }
 
-    public static function fromMessage(MessageInterface $message): static
+    public static function fromMessage(Envelope|MessageInterface $message): static
     {
         $rawId = $message->getMeta()[self::META_ID] ?? null;
 

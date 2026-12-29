@@ -9,6 +9,7 @@ use InvalidArgumentException;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
+use Yiisoft\Queue\Message\Envelope;
 use Yiisoft\Queue\Message\GenericMessage;
 use Yiisoft\Queue\Message\MessageInterface;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureEnvelope;
@@ -138,7 +139,9 @@ final class ExponentialDelayMiddlewareTest extends TestCase
     {
         $message = new GenericMessage('test', null);
         $queue = $this->createMock(QueueProducerInterface::class);
-        $queue->method('push')->willReturnArgument(0);
+        $queue->method('push')->willReturnCallback(
+            static fn(Envelope|MessageInterface $message): MessageInterface => $message instanceof Envelope ? $message->toMessage() : $message,
+        );
         $middleware = new ExponentialDelayMiddleware(
             'test',
             1,
@@ -187,10 +190,10 @@ final class ExponentialDelayMiddlewareTest extends TestCase
         $queue->expects(self::once())
             ->method('push')
             ->willReturnCallback(
-                static function (MessageInterface $message) use (&$pushed): MessageInterface {
+                static function (Envelope|MessageInterface $message) use (&$pushed): MessageInterface {
                     $pushed = $message;
 
-                    return $message;
+                    return $message instanceof Envelope ? $message->toMessage() : $message;
                 },
             );
         $middleware = new ExponentialDelayMiddleware('test', 5, 1.0, 100.0, 2.0, $queue);
@@ -237,7 +240,11 @@ final class ExponentialDelayMiddlewareTest extends TestCase
     {
         $message = new GenericMessage('test', null);
         $producer = $this->createMock(QueueProducerInterface::class);
-        $producer->expects(self::once())->method('push')->willReturnArgument(0);
+        $producer->expects(self::once())
+            ->method('push')
+            ->willReturnCallback(
+                static fn(Envelope|MessageInterface $message): MessageInterface => $message instanceof Envelope ? $message->toMessage() : $message,
+            );
         $provider = $this->createMock(QueueProducerProviderInterface::class);
         $provider->expects(self::once())
             ->method('getProducer')

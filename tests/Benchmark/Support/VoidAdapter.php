@@ -35,7 +35,7 @@ final class VoidAdapter implements AdapterInterface
     {
         $this->serializer->serialize($message);
 
-        return new IdEnvelope($message, 1);
+        return (new IdEnvelope($message, 1))->toMessage();
     }
 
     public function subscribe(callable $handlerCallback): void

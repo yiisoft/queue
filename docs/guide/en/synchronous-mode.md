@@ -26,8 +26,8 @@ $producer = new \Yiisoft\Queue\SyncQueueProducer(
 ```
 
 In synchronous mode every message passed to `$producer->push()` is processed immediately by the worker.
-The value returned from `push()` is the message after push-middlewares — without an `IdEnvelope`,
-since no adapter is involved to assign an ID.
+The value returned from `push()` is the message after push-middlewares. No adapter is involved, so no adapter-assigned
+ID is added; any existing message metadata is preserved.
 
 Limitations:
 

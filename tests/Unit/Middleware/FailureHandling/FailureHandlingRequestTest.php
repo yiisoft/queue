@@ -6,6 +6,7 @@ namespace Yiisoft\Queue\Tests\Unit\Middleware\FailureHandling;
 
 use Exception;
 use Yiisoft\Queue\Message\GenericMessage;
+use Yiisoft\Queue\Message\IdEnvelope;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureHandlingRequest;
 use Yiisoft\Queue\Tests\TestCase;
 
@@ -31,5 +32,17 @@ final class FailureHandlingRequestTest extends TestCase
         $this->assertNotSame($request1, $request4);
         $this->assertEquals($request1->getMessage()->getType(), 'test');
         $this->assertEquals($request4->getMessage()->getType(), 'test2');
+    }
+
+    public function testWithMessageAcceptsEnvelope(): void
+    {
+        $message = new GenericMessage('test', null);
+        $request = new FailureHandlingRequest($message, new Exception('test'), 'test-queue');
+
+        $updated = $request->withMessage(new IdEnvelope($message, 'test-id'));
+
+        $this->assertInstanceOf(GenericMessage::class, $updated->getMessage());
+        $this->assertSame('test-id', IdEnvelope::fromMessage($updated->getMessage())->getId());
+        $this->assertSame($message, $request->getMessage());
     }
 }

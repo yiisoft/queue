@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiisoft\Queue\Middleware\Push;
 
 use Yiisoft\Queue\Adapter\AdapterInterface;
+use Yiisoft\Queue\Message\Envelope;
 use Yiisoft\Queue\Message\MessageInterface;
 
 /**
@@ -16,8 +17,12 @@ final class AdapterPushHandler implements PushHandlerInterface
         private readonly AdapterInterface $adapter,
     ) {}
 
-    public function handlePush(MessageInterface $message): MessageInterface
+    public function handlePush(Envelope|MessageInterface $message): MessageInterface
     {
+        if ($message instanceof Envelope) {
+            $message = $message->toMessage();
+        }
+
         return $this->adapter->push($message);
     }
 }
