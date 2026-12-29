@@ -53,8 +53,9 @@ final class ExponentialDelayMiddleware implements FailureMiddlewareInterface
         if (!$this->suites($message)) {
             return $handler->handleFailure($request);
         }
-        $message = $message->withMeta(new FailureData($this->createNewMeta($message)));
-        $result = $this->producer($request)->push($message->withMeta(new DelayData($this->getDelay($message))));
+        $delay = $this->getDelay($message);
+        $message = $message->withMeta(new FailureData($this->createNewMeta($message, $delay)));
+        $result = $this->producer($request)->push($message->withMeta(new DelayData($delay)));
         return $request->withMessage($result);
     }
 
@@ -81,9 +82,12 @@ final class ExponentialDelayMiddleware implements FailureMiddlewareInterface
     /**
      * @return array<non-empty-string, int|float>
      */
-    private function createNewMeta(Message $message): array
+    private function createNewMeta(Message $message, float $delay): array
     {
-        return [self::META_KEY_DELAY . "-$this->id" => $this->getDelay($message), self::META_KEY_ATTEMPTS . "-$this->id" => $this->getAttempts($message) + 1];
+        return [
+            self::META_KEY_DELAY . "-$this->id" => $delay,
+            self::META_KEY_ATTEMPTS . "-$this->id" => $this->getAttempts($message) + 1,
+        ];
     }
 
     private function getAttempts(Message $message): int
@@ -94,6 +98,10 @@ final class ExponentialDelayMiddleware implements FailureMiddlewareInterface
     private function getDelay(Message $message): float
     {
         $original = (float) FailureData::fromMessage($message)->getValue(self::META_KEY_DELAY . "-$this->id", 0);
-        return min(($original <= 0 ? $this->delayInitial : $original) * $this->exponent, $this->delayMaximum);
+        if ($original <= 0) {
+            return $this->delayInitial;
+        }
+
+        return min($original * $this->exponent, $this->delayMaximum);
     }
 }

@@ -76,7 +76,7 @@ final class SignalHandlingTest extends TestCase
         );
         $consumer = new QueueConsumer($worker, new SignalLoop(), new NullLogger(), $adapter);
 
-        $consumer->$method();
+        $consumer->{$method}();
         posix_kill(getmypid(), SIGTERM);
 
         self::assertSame(1, $finishedMessages);
@@ -101,7 +101,7 @@ final class SignalHandlingTest extends TestCase
         $consumer = new QueueConsumer($worker, new SignalLoop(), new NullLogger(), $adapter);
 
         try {
-            $consumer->$method();
+            $consumer->{$method}();
             self::fail('The processing failure must reach the caller.');
         } catch (RuntimeException $exception) {
             self::assertSame($failure, $exception);

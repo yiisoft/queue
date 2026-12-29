@@ -8,7 +8,9 @@ use Exception;
 use InvalidArgumentException;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Yiisoft\Queue\Message\GenericMessage;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureData;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureHandlingRequest;
 use Yiisoft\Queue\Middleware\FailureHandling\Implementation\ExponentialDelayMiddleware;
@@ -158,6 +160,51 @@ final class ExponentialDelayMiddlewareTest extends TestCase
         $meta = $message->getMeta()[FailureData::META_KEY];
         self::assertArrayHasKey(ExponentialDelayMiddleware::META_KEY_ATTEMPTS . '-test', $meta);
         self::assertArrayHasKey(ExponentialDelayMiddleware::META_KEY_DELAY . '-test', $meta);
+    }
+
+    #[TestWith([[], 1.0, 1])]
+    #[TestWith([
+        [
+            'failure-strategy-exponential-delay-delay-test' => 4.0,
+            'failure-strategy-exponential-delay-attempts-test' => 2,
+        ],
+        8.0,
+        3,
+    ])]
+    #[TestWith([
+        [
+            'failure-strategy-exponential-delay-delay-test' => 80.0,
+            'failure-strategy-exponential-delay-attempts-test' => 1,
+        ],
+        100.0,
+        2,
+    ])]
+    public function testDelayIsAppliedOnce(array $initialFailureMeta, float $expectedDelay, int $expectedAttempts): void
+    {
+        $message = (new GenericMessage('test', null))->withMeta([FailureData::META_KEY => $initialFailureMeta]);
+        $pushed = null;
+        $queue = $this->createMock(QueueProducerInterface::class);
+        $queue->expects(self::once())
+            ->method('push')
+            ->willReturnCallback(
+                static function (Message $message) use (&$pushed): Message {
+                    $pushed = $message;
+
+                    return $message;
+                },
+            );
+        $middleware = new ExponentialDelayMiddleware('test', 5, 1.0, 100.0, 2.0, $queue);
+        $nextHandler = $this->createMock(FailureHandlerInterface::class);
+        $nextHandler->expects(self::never())->method('handleFailure');
+        $request = new FailureHandlingRequest($message, new Exception('test'), 'test-queue');
+
+        $result = $middleware->processFailure($request, $nextHandler);
+
+        self::assertSame($expectedDelay, DelayData::fromMessage($pushed)->delaySeconds);
+        $failureMeta = $result->getMessage()->getMeta()[FailureData::META_KEY];
+        self::assertSame($expectedDelay, $failureMeta[ExponentialDelayMiddleware::META_KEY_DELAY . '-test']);
+        self::assertSame($expectedAttempts, $failureMeta[ExponentialDelayMiddleware::META_KEY_ATTEMPTS . '-test']);
+        self::assertSame($expectedDelay, $result->getMessage()->getMeta()[DelayData::META_KEY]);
     }
 
     public function testPipelineFailure(): void
