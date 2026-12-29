@@ -7,7 +7,7 @@ namespace Yiisoft\Queue\Tests\Integration;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Middleware\Consume\ConsumeMiddlewareDispatcher;
 use Yiisoft\Queue\Middleware\Consume\ConsumeMiddlewareFactoryInterface;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureMiddlewareDispatcher;
@@ -34,8 +34,8 @@ final class MessageConsumingTest extends TestCase
             new FailureMiddlewareDispatcher($this->createMock(FailureMiddlewareFactoryInterface::class), []),
             new HandlerResolver(
                 [
-                    'test' => fn(MessageInterface $message): mixed => $this->messagesProcessed[] = $message->getPayload(),
-                    'test2' => fn(MessageInterface $message): mixed => $this->messagesProcessedSecond[] = $message->getPayload(),
+                    'test' => fn(Message $message): mixed => $this->messagesProcessed[] = $message->getPayload(),
+                    'test2' => fn(Message $message): mixed => $this->messagesProcessedSecond[] = $message->getPayload(),
                 ],
                 $container,
             ),

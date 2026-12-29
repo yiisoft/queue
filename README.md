@@ -87,7 +87,7 @@ Then create a handler that processes it:
 
 ```php
 use Yiisoft\Queue\Message\Handler\HandlerInterface;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 
 final readonly class RemoteFileHandler implements HandlerInterface
 {
@@ -96,7 +96,7 @@ final readonly class RemoteFileHandler implements HandlerInterface
         private FileProcessor $processor,
     ) {}
 
-    public function handle(MessageInterface $message): void
+    public function handle(Message $message): void
     {
         assert($message instanceof DownloadFileMessage);
         $localPath = $this->downloader->download($message->url, $message->destinationPath);

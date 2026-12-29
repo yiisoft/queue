@@ -8,14 +8,14 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 use Yiisoft\Queue\Exception\MessageFailureException;
 use Yiisoft\Queue\Message\Handler\HandlerResolver;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Middleware\Consume\ConsumeFinalHandler;
 use Yiisoft\Queue\Middleware\Consume\ConsumeMiddlewareDispatcher;
 use Yiisoft\Queue\Middleware\Consume\ConsumeRequest;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureFinalHandler;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureHandlingRequest;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureMiddlewareDispatcher;
-use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\IdData;
 
 final class Worker implements WorkerInterface
 {
@@ -29,9 +29,9 @@ final class Worker implements WorkerInterface
     /**
      * @throws Throwable
      */
-    public function process(MessageInterface $message, string $queueName): void
+    public function process(Message $message, string $queueName): void
     {
-        $messageId = IdEnvelope::fromMessage($message)->getId();
+        $messageId = IdData::fromMessage($message)->id;
         if ($messageId === null) {
             $this->logger->info('Processing message without ID.');
         } else {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiisoft\Queue\Tests\Integration\Support;
 
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Middleware\Consume\ConsumeRequest;
 use Yiisoft\Queue\Middleware\Consume\ConsumeHandlerInterface;
 use Yiisoft\Queue\Middleware\Consume\ConsumeMiddlewareInterface;
@@ -16,7 +16,7 @@ final class TestMiddleware implements PushMiddlewareInterface, ConsumeMiddleware
 {
     public function __construct(private readonly string $stage) {}
 
-    public function processPush(MessageInterface $message, PushHandlerInterface $handler): MessageInterface
+    public function processPush(Message $message, PushHandlerInterface $handler): Message
     {
         $stack = $message->getPayload();
         $stack[] = $this->stage;

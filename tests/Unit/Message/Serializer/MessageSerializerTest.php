@@ -6,7 +6,7 @@ namespace Yiisoft\Queue\Tests\Unit\Message\Serializer;
 
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
-use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\IdData;
 use Yiisoft\Queue\Message\Serializer\JsonMessageEncoder;
 use Yiisoft\Queue\Message\Serializer\MessageSerializerException;
 use Yiisoft\Queue\Message\Serializer\MessageSerializer;
@@ -120,15 +120,15 @@ final class MessageSerializerTest extends TestCase
         );
     }
 
-    public function testSerializeEnvelopeStack(): void
+    public function testSerializeWithMetaData(): void
     {
-        $message = new IdEnvelope(new GenericMessage('handler', 'test'), 'test-id');
+        $message = (new GenericMessage('handler', 'test'))->withMeta(new IdData('test-id'));
         $serializer = $this->createSerializer();
 
         $json = $serializer->serialize($message);
 
         $this->assertEquals(
-            sprintf('{"type":"handler","payload":"test","meta":{"%s":"test-id"}}', IdEnvelope::META_ID),
+            sprintf('{"type":"handler","payload":"test","meta":{"%s":"test-id"}}', IdData::META_KEY),
             $json,
         );
 
@@ -136,7 +136,7 @@ final class MessageSerializerTest extends TestCase
 
         $this->assertInstanceOf(GenericMessage::class, $restored);
         $this->assertEquals([
-            IdEnvelope::META_ID => 'test-id',
+            IdData::META_KEY => 'test-id',
         ], $restored->getMeta());
     }
 
@@ -150,9 +150,9 @@ final class MessageSerializerTest extends TestCase
         $this->assertInstanceOf(TestMessage::class, $restored);
     }
 
-    public function testRestoreOriginalMessageClassWithEnvelope(): void
+    public function testRestoreOriginalMessageClassWithMetaData(): void
     {
-        $message = new IdEnvelope(new TestMessage(), 1);
+        $message = (new TestMessage())->withMeta(new IdData(1));
         $serializer = $this->createSerializer(['test' => TestMessage::class]);
 
         $restored = $serializer->unserialize($serializer->serialize($message));

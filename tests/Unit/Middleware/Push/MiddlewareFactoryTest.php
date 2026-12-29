@@ -10,7 +10,7 @@ use Psr\Container\ContainerInterface;
 use Yiisoft\Test\Support\Container\SimpleContainer;
 use Yiisoft\Queue\Adapter\AdapterInterface;
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Middleware\InvalidMiddlewareDefinitionException;
 use Yiisoft\Queue\Middleware\Push\PushHandlerInterface;
 use Yiisoft\Queue\Middleware\Push\PushMiddlewareFactory;
@@ -49,7 +49,7 @@ final class MiddlewareFactoryTest extends TestCase
     {
         $container = $this->getContainer([TestCallableMiddleware::class => new TestCallableMiddleware()]);
         $middleware = $this->getMiddlewareFactory($container)->createPushMiddleware(
-            static function (): MessageInterface {
+            static function (): Message {
                 return new GenericMessage('test', 'test data');
             },
         );
@@ -185,14 +185,14 @@ final class MiddlewareFactoryTest extends TestCase
     private function getRequestHandler(): PushHandlerInterface
     {
         return new class implements PushHandlerInterface {
-            public function handlePush(MessageInterface $message): MessageInterface
+            public function handlePush(Message $message): Message
             {
                 return $message;
             }
         };
     }
 
-    private function getMessage(): MessageInterface
+    private function getMessage(): Message
     {
         return new GenericMessage('handler', 'data');
     }

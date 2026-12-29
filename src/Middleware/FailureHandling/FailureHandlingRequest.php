@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Yiisoft\Queue\Middleware\FailureHandling;
 
 use Throwable;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 
 final class FailureHandlingRequest
 {
     public function __construct(
-        private MessageInterface $message,
+        private Message $message,
         private Throwable $exception,
         private string $queueName,
     ) {}
 
-    public function getMessage(): MessageInterface
+    public function getMessage(): Message
     {
         return $this->message;
     }
@@ -31,7 +31,7 @@ final class FailureHandlingRequest
         return $this->queueName;
     }
 
-    public function withMessage(MessageInterface $message): self
+    public function withMessage(Message $message): self
     {
         $instance = clone $this;
         $instance->message = $message;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Middleware\Push\Implementation;
 
-use Yiisoft\Queue\Message\IdEnvelope;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\IdData;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Middleware\Push\PushHandlerInterface;
 use Yiisoft\Queue\Middleware\Push\PushMiddlewareInterface;
 
@@ -14,13 +14,13 @@ use Yiisoft\Queue\Middleware\Push\PushMiddlewareInterface;
  */
 final class IdMiddleware implements PushMiddlewareInterface
 {
-    public function processPush(MessageInterface $message, PushHandlerInterface $handler): MessageInterface
+    public function processPush(Message $message, PushHandlerInterface $handler): Message
     {
-        $envelope = IdEnvelope::fromMessage($message);
+        $data = IdData::fromMessage($message);
 
-        if ($envelope->getId() === null) {
+        if ($data->id === null) {
             return $handler->handlePush(
-                new IdEnvelope($message, uniqid('yii3-message-', true)),
+                $message->withMeta(new IdData(uniqid('yii3-message-', true))),
             );
         }
 

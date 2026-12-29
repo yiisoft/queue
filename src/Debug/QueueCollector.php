@@ -7,7 +7,7 @@ namespace Yiisoft\Queue\Debug;
 use Yiisoft\Queue\MessageStatus;
 use Yiisoft\Yii\Debug\Collector\CollectorTrait;
 use Yiisoft\Yii\Debug\Collector\SummaryCollectorInterface;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 
 use function count;
 
@@ -16,7 +16,7 @@ final class QueueCollector implements SummaryCollectorInterface
     use CollectorTrait;
 
     /**
-     * @var list<array{message: MessageInterface, line: string}>[]
+     * @var list<array{message: Message, line: string}>[]
      */
     private array $pushes = [];
 
@@ -26,15 +26,15 @@ final class QueueCollector implements SummaryCollectorInterface
     private array $statuses = [];
 
     /**
-     * @var list<MessageInterface>[]
+     * @var list<Message>[]
      */
     private array $processingMessages = [];
 
     /**
      * @return array{
-     *     pushes: list<array{message: MessageInterface, line: string}>[],
+     *     pushes: list<array{message: Message, line: string}>[],
      *     statuses: list<array{id: string, status: string, line: string}>,
-     *     processingMessages: list<MessageInterface>[]
+     *     processingMessages: list<Message>[]
      * }|array{}
      */
     public function getCollected(): array
@@ -63,7 +63,7 @@ final class QueueCollector implements SummaryCollectorInterface
         ];
     }
 
-    public function collectPush(string $queueName, MessageInterface $message, string $line): void
+    public function collectPush(string $queueName, Message $message, string $line): void
     {
         if (!$this->isActive()) {
             return;
@@ -75,7 +75,7 @@ final class QueueCollector implements SummaryCollectorInterface
         ];
     }
 
-    public function collectWorkerProcessing(MessageInterface $message, string $queueName): void
+    public function collectWorkerProcessing(Message $message, string $queueName): void
     {
         if (!$this->isActive()) {
             return;

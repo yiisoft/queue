@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiisoft\Queue\Stubs;
 
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Worker\WorkerInterface;
 
 /**
@@ -12,5 +12,5 @@ use Yiisoft\Queue\Worker\WorkerInterface;
  */
 final class StubWorker implements WorkerInterface
 {
-    public function process(MessageInterface $message, string $queueName): void {}
+    public function process(Message $message, string $queueName): void {}
 }

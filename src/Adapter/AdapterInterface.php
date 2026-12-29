@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiisoft\Queue\Adapter;
 
 use Yiisoft\Queue\MessageStatus;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 
 interface AdapterInterface
 {
@@ -16,7 +16,7 @@ interface AdapterInterface
      * The handler returns `false` for a message it did not consume: that message must stay in the queue, and no
      * further messages are passed. Only a message the handler returned `true` for may be removed from the queue.
      *
-     * @param callable(MessageInterface): bool $handlerCallback The handler which will handle messages. Returns false for a message it did not consume.
+     * @param callable(Message): bool $handlerCallback The handler which will handle messages. Returns false for a message it did not consume.
      */
     public function runExisting(callable $handlerCallback): void;
 
@@ -31,7 +31,7 @@ interface AdapterInterface
     /**
      * Pushing a message to the queue. Adapter sets message ID if available.
      */
-    public function push(MessageInterface $message): MessageInterface;
+    public function push(Message $message): Message;
 
     /**
      * Listen to the queue and pass messages to the given handler as they come.
@@ -39,7 +39,7 @@ interface AdapterInterface
      * The handler returns `false` for a message it did not consume, as in {@see runExisting()}: that message must
      * stay in the queue.
      *
-     * @param callable(MessageInterface): bool $handlerCallback The handler which will handle messages. Returns false for a message it did not consume.
+     * @param callable(Message): bool $handlerCallback The handler which will handle messages. Returns false for a message it did not consume.
      */
     public function subscribe(callable $handlerCallback): void;
 }

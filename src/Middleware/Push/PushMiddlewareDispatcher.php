@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiisoft\Queue\Middleware\Push;
 
 use Closure;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 
 /**
  * @internal Used internally by {@see SyncQueueProducer} and {@see AsyncQueueProducer}.
@@ -33,9 +33,9 @@ final class PushMiddlewareDispatcher
     /**
      * Dispatch message through middleware to get response.
      *
-     * @param MessageInterface $message Message to pass to middleware.
+     * @param Message $message Message to pass to middleware.
      */
-    public function dispatch(MessageInterface $message): MessageInterface
+    public function dispatch(Message $message): Message
     {
         $this->stack ??= new PushMiddlewareStack($this->buildMiddlewares(), $this->finalHandler);
 

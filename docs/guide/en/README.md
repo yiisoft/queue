@@ -22,7 +22,7 @@ Yii Queue is a framework-agnostic PHP queue library for running tasks asynchrono
 ## Reliability and visibility
 
 - [Errors and retryable messages](error-handling.md)
-- [Envelopes](envelopes.md)
+- [Message metadata](message-meta.md)
 - [Yii Debug integration](debug-integration.md)
 
 ## Production readiness

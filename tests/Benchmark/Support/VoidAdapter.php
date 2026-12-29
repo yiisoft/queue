@@ -9,8 +9,8 @@ use RuntimeException;
 use Yiisoft\Queue\Adapter\AdapterInterface;
 use Yiisoft\Queue\Message\Serializer\MessageSerializer;
 use Yiisoft\Queue\MessageStatus;
-use Yiisoft\Queue\Message\IdEnvelope;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\IdData;
+use Yiisoft\Queue\Message\Message;
 
 final class VoidAdapter implements AdapterInterface
 {
@@ -31,11 +31,11 @@ final class VoidAdapter implements AdapterInterface
         throw new InvalidArgumentException();
     }
 
-    public function push(MessageInterface $message): MessageInterface
+    public function push(Message $message): Message
     {
         $this->serializer->serialize($message);
 
-        return new IdEnvelope($message, 1);
+        return $message->withMeta(new IdData(1));
     }
 
     public function subscribe(callable $handlerCallback): void

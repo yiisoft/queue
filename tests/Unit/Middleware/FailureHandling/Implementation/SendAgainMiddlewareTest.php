@@ -9,8 +9,8 @@ use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Message\MessageInterface;
-use Yiisoft\Queue\Middleware\FailureHandling\FailureEnvelope;
+use Yiisoft\Queue\Message\Message;
+use Yiisoft\Queue\Middleware\FailureHandling\FailureData;
 use Yiisoft\Queue\Middleware\FailureHandling\FailureHandlingRequest;
 use Yiisoft\Queue\Middleware\FailureHandling\Implementation\ExponentialDelayMiddleware;
 use Yiisoft\Queue\Middleware\FailureHandling\Implementation\SendAgainMiddleware;
@@ -160,7 +160,7 @@ final class SendAgainMiddlewareTest extends TestCase
             (new GenericMessage(
                 'test',
                 null,
-            ))->withMeta([FailureEnvelope::META_FAILURE => $metaInitial]),
+            ))->withMeta([FailureData::META_KEY => $metaInitial]),
             new Exception('testException'),
             'test-queue',
         );
@@ -186,7 +186,7 @@ final class SendAgainMiddlewareTest extends TestCase
 
         $result = $middleware->processFailure($request, $handler);
 
-        self::assertArrayHasKey(FailureEnvelope::META_FAILURE, $result->getMessage()->getMeta());
+        self::assertArrayHasKey(FailureData::META_KEY, $result->getMessage()->getMeta());
     }
 
     public function testFailsWithoutTargetQueueAndProducerProvider(): void
@@ -248,7 +248,7 @@ final class SendAgainMiddlewareTest extends TestCase
         $pipelineAssertion = static function (FailureHandlingRequest $request) use (
             $metaResult
         ): FailureHandlingRequest {
-            Assert::assertEquals($metaResult, $request->getMessage()->getMeta()[FailureEnvelope::META_FAILURE] ?? []);
+            Assert::assertEquals($metaResult, $request->getMessage()->getMeta()[FailureData::META_KEY] ?? []);
 
             throw $request->getException();
         };
@@ -262,8 +262,8 @@ final class SendAgainMiddlewareTest extends TestCase
 
     private function getPreparedQueue(array $metaResult, bool $suites): QueueProducerInterface
     {
-        $queueAssertion = static function (MessageInterface $message) use ($metaResult): MessageInterface {
-            Assert::assertEquals($metaResult, $message->getMeta()[FailureEnvelope::META_FAILURE] ?? []);
+        $queueAssertion = static function (Message $message) use ($metaResult): Message {
+            Assert::assertEquals($metaResult, $message->getMeta()[FailureData::META_KEY] ?? []);
 
             return $message;
         };

@@ -10,7 +10,7 @@ use Symfony\Component\Console\Input\StringInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Yiisoft\Queue\Command\ConsumeCommand;
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\IdData;
 use Yiisoft\Queue\MessageStatus;
 use Yiisoft\Queue\Provider\PredefinedQueueProvider;
 use Yiisoft\Queue\QueueConsumer;
@@ -29,8 +29,8 @@ final class ConsumeCommandTest extends TestCase
             $adapters[$name] = $adapter;
             $producer = $this->createQueue($adapter, $name);
             $messages[$name] = [
-                IdEnvelope::fromMessage($producer->push(new GenericMessage('simple', null))),
-                IdEnvelope::fromMessage($producer->push(new GenericMessage('simple', null))),
+                IdData::fromMessage($producer->push(new GenericMessage('simple', null)))->id,
+                IdData::fromMessage($producer->push(new GenericMessage('simple', null)))->id,
             ];
             $queues[$name] = ['consumer' => new QueueConsumer(
                 $this->getWorker(),
@@ -48,11 +48,11 @@ final class ConsumeCommandTest extends TestCase
         self::assertSame(Command::SUCCESS, $result);
         self::assertSame(2, $this->executionTimes);
         foreach (['first', 'second'] as $name) {
-            self::assertSame(MessageStatus::DONE, $adapters[$name]->status($messages[$name][0]->getId()));
-            self::assertSame(MessageStatus::WAITING, $adapters[$name]->status($messages[$name][1]->getId()));
+            self::assertSame(MessageStatus::DONE, $adapters[$name]->status($messages[$name][0]));
+            self::assertSame(MessageStatus::WAITING, $adapters[$name]->status($messages[$name][1]));
         }
-        foreach ($messages['other'] as $message) {
-            self::assertSame(MessageStatus::WAITING, $adapters['other']->status($message->getId()));
+        foreach ($messages['other'] as $messageId) {
+            self::assertSame(MessageStatus::WAITING, $adapters['other']->status($messageId));
         }
         self::assertSame(
             "Processing queue first... Messages processed: 1.\nProcessing queue second... Messages processed: 1.\n",

@@ -12,7 +12,7 @@ use Yiisoft\Queue\Message\Handler\HandlerNotFoundException;
 use Yiisoft\Queue\Message\Handler\HandlerResolver;
 use Yiisoft\Queue\Message\Handler\InvalidHandlerConfigurationException;
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Tests\App\FakeHandler;
 use Yiisoft\Queue\Tests\App\StaticMessageHandler;
 
@@ -53,7 +53,7 @@ final class HandlerResolverTest extends TestCase
             ['not-found-class-name' => new FakeHandler()],
         ];
         yield 'callable' => [
-            function (MessageInterface $message) {
+            function (Message $message) {
                 FakeHandler::$processedMessages[] = $message;
             },
             [],
@@ -218,7 +218,7 @@ final class HandlerResolverTest extends TestCase
     }
 }
 
-function namedFunctionHandler(MessageInterface $message): void
+function namedFunctionHandler(Message $message): void
 {
     FakeHandler::$processedMessages[] = $message;
 }

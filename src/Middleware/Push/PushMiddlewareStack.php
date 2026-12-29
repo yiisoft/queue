@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiisoft\Queue\Middleware\Push;
 
 use Closure;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 
 /**
  * @internal
@@ -29,7 +29,7 @@ final class PushMiddlewareStack implements PushHandlerInterface
         private readonly PushHandlerInterface $finalHandler,
     ) {}
 
-    public function handlePush(MessageInterface $message): MessageInterface
+    public function handlePush(Message $message): Message
     {
         $this->stack ??= $this->build();
         return $this->stack->handlePush($message);
@@ -64,7 +64,7 @@ final class PushMiddlewareStack implements PushHandlerInterface
                 private readonly PushHandlerInterface $handler,
             ) {}
 
-            public function handlePush(MessageInterface $message): MessageInterface
+            public function handlePush(Message $message): Message
             {
                 $this->middleware ??= ($this->middlewareFactory)();
 

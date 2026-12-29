@@ -10,7 +10,7 @@ use Yiisoft\Queue\QueueConsumerInterface;
 use Yiisoft\Queue\QueueProducerInterface;
 use Yiisoft\Queue\Cli\LoopInterface;
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\IdData;
 use Yiisoft\Queue\MessageStatus;
 use Yiisoft\Queue\Stubs\InMemoryAdapter;
 use Yiisoft\Queue\Stubs\StubLoop;
@@ -31,10 +31,10 @@ final class QueueTest extends TestCase
     {
         $adapter = new InMemoryAdapter();
         $queue = $this->createQueue($adapter);
-        $envelope = $queue->push(new GenericMessage('simple', null));
+        $message = $queue->push(new GenericMessage('simple', null));
         self::assertSame(1, count($adapter->getMessagesList()));
         /** @var int|string $id */
-        $id = $envelope->getMeta()[IdEnvelope::META_ID];
+        $id = $message->getMeta()[IdData::META_KEY];
         self::assertSame(MessageStatus::WAITING, $queue->status($id));
     }
 
@@ -119,28 +119,28 @@ final class QueueTest extends TestCase
     {
         $adapter = new InMemoryAdapter();
         $producer = $this->createQueue($adapter);
-        $message = IdEnvelope::fromMessage($producer->push(new GenericMessage('simple', null)));
+        $id = IdData::fromMessage($producer->push(new GenericMessage('simple', null)))->id;
         $consumer = new QueueConsumer($this->getWorker(), $this->createStopAfterFirstExecutionLoop(), new NullLogger(), $adapter);
 
         $consumer->listen();
 
         self::assertSame(1, $this->executionTimes);
-        self::assertSame(MessageStatus::DONE, $adapter->status($message->getId()));
+        self::assertSame(MessageStatus::DONE, $adapter->status($id));
     }
 
     public function testConsumerListenStopsBeforeProcessingAnotherMessage(): void
     {
         $adapter = new InMemoryAdapter();
         $producer = $this->createQueue($adapter);
-        $first = IdEnvelope::fromMessage($producer->push(new GenericMessage('simple', null)));
-        $second = IdEnvelope::fromMessage($producer->push(new GenericMessage('simple', null)));
+        $first = IdData::fromMessage($producer->push(new GenericMessage('simple', null)))->id;
+        $second = IdData::fromMessage($producer->push(new GenericMessage('simple', null)))->id;
         $consumer = new QueueConsumer($this->getWorker(), $this->createStopAfterFirstExecutionLoop(), new NullLogger(), $adapter);
 
         $consumer->listen();
 
         self::assertSame(1, $this->executionTimes);
-        self::assertSame(MessageStatus::DONE, $adapter->status($first->getId()));
-        self::assertSame(MessageStatus::WAITING, $adapter->status($second->getId()));
+        self::assertSame(MessageStatus::DONE, $adapter->status($first));
+        self::assertSame(MessageStatus::WAITING, $adapter->status($second));
     }
 
     private function createStopAfterFirstExecutionLoop(): LoopInterface

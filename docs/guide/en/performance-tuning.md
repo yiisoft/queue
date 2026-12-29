@@ -79,7 +79,7 @@ See [Best practices](best-practices.md) for general message handler design guide
 **Clear large objects after use**:
 
 ```php
-public function handle(MessageInterface $message): void
+public function handle(Message $message): void
 {
     $largeData = $this->loadLargeDataset($message->getPayload()['id']);
     
@@ -97,7 +97,7 @@ class Handler implements HandlerInterface
 {
     private static array $cache = [];
     
-    public function handle(MessageInterface $message): void
+    public function handle(Message $message): void
     {
         self::$cache[$message->getPayload()['id']] = $this->load(...);
         // Cache grows indefinitely
@@ -109,7 +109,7 @@ class Handler implements HandlerInterface
 {
     public function __construct(private CacheInterface $cache) {}
     
-    public function handle(MessageInterface $message): void
+    public function handle(Message $message): void
     {
         $this->cache->set($message->getPayload()['id'], $this->load(...));
     }
@@ -208,7 +208,7 @@ return [
 
 ### Avoid heavy operations in middleware
 
-See [Envelopes](envelopes.md) for details on `IdEnvelope`.
+See [Message metadata](message-meta.md) for details on `IdData`.
 
 **Bad**:
 
@@ -232,7 +232,7 @@ public function processConsume(ConsumeRequest $request, ConsumeHandlerInterface 
 {
     // Lightweight logging
     $this->logger->debug('Processing message', [
-        'id' => $request->getMessage()->getMeta()[IdEnvelope::META_ID] ?? null,
+        'id' => IdData::fromMessage($request->getMessage())->id,
     ]);
     
     return $handler->handleConsume($request);
@@ -266,7 +266,7 @@ $queue->push(new GenericMessage(SendBulkEmailHandler::class, [
 **In the handler**:
 
 ```php
-public function handle(MessageInterface $message): void
+public function handle(Message $message): void
 {
     $userIds = $message->getPayload()['userIds'];
     
@@ -277,15 +277,15 @@ public function handle(MessageInterface $message): void
 }
 ```
 
-### Envelope depth costs nothing at read time
+### Metadata enrichment costs one array merge
 
-[Envelopes](envelopes.md) do not nest at runtime: each one merges its metadata into the wrapped message's metadata
-and keeps the innermost message, so `getMeta()`, `getType()` and `getPayload()` cost the same whatever the wrapping
-looked like.
+Data objects are not stored in the message: each `withMeta()` call builds a new metadata array, while the message
+class, its `getType()` and its `getPayload()` stay the same. Reading an ID or delay does not depend on how many data
+objects were applied along the way.
 
-What each wrap does cost is one metadata merge when it is constructed, which is negligible next to any handler doing
-real work. Wrap as many times as the code reads best — see
-[Envelope metadata and serialization](envelopes-metadata-internals.md) for the mechanics.
+What each enrichment does cost is one metadata merge, which is negligible next to any handler doing real work. Enrich
+metadata as many times as the code reads best — see
+[Message metadata and serialization](message-meta-internals.md) for the mechanics.
 
 ## Database optimization
 
@@ -300,7 +300,7 @@ Combine multiple operations into fewer queries:
 **Bad**:
 
 ```php
-public function handle(MessageInterface $message): void
+public function handle(Message $message): void
 {
     foreach ($message->getPayload()['items'] as $item) {
         $this->db->insert('items', $item); // N queries
@@ -311,7 +311,7 @@ public function handle(MessageInterface $message): void
 **Good**:
 
 ```php
-public function handle(MessageInterface $message): void
+public function handle(Message $message): void
 {
     $this->db->batchInsert('items', $message->getPayload()['items']); // 1 query
 }
@@ -329,7 +329,7 @@ final class GenerateReportHandler implements HandlerInterface
         private ReportGenerator $generator,
     ) {}
     
-    public function handle(MessageInterface $message): void
+    public function handle(Message $message): void
     {
         $data = $this->readDb->query('SELECT ...'); // From replica
         $this->generator->generate($data);
@@ -370,7 +370,7 @@ Monitor these metrics to identify bottlenecks:
 Profile slow message handlers to find bottlenecks:
 
 ```php
-public function handle(MessageInterface $message): void
+public function handle(Message $message): void
 {
     $profiler = new Profiler();
     

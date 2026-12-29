@@ -13,7 +13,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
 use Yiisoft\Queue\Cli\SignalLoop;
 use Yiisoft\Queue\Command\ConsumeCommand;
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Message\IdEnvelope;
+use Yiisoft\Queue\Message\IdData;
 use Yiisoft\Queue\MessageStatus;
 use Yiisoft\Queue\Provider\PredefinedQueueProvider;
 use Yiisoft\Queue\QueueConsumer;
@@ -64,8 +64,8 @@ final class SignalHandlingTest extends TestCase
         });
         $adapter = new InMemoryAdapter();
         $producer = $this->createQueue($adapter);
-        $first = IdEnvelope::fromMessage($producer->push(new GenericMessage('stop', null)));
-        $second = IdEnvelope::fromMessage($producer->push(new GenericMessage('stop', null)));
+        $first = IdData::fromMessage($producer->push(new GenericMessage('stop', null)))->id;
+        $second = IdData::fromMessage($producer->push(new GenericMessage('stop', null)))->id;
         $finishedMessages = 0;
         $worker = $this->createMock(WorkerInterface::class);
         $worker->expects($this->once())->method('process')->willReturnCallback(
@@ -80,8 +80,8 @@ final class SignalHandlingTest extends TestCase
         posix_kill(getmypid(), SIGTERM);
 
         self::assertSame(1, $finishedMessages);
-        self::assertSame(MessageStatus::DONE, $adapter->status($first->getId()));
-        self::assertSame(MessageStatus::WAITING, $adapter->status($second->getId()));
+        self::assertSame(MessageStatus::DONE, $adapter->status($first));
+        self::assertSame(MessageStatus::WAITING, $adapter->status($second));
         self::assertSame([SIGTERM], $applicationSignals, 'Application handles signals again after consuming ends.');
     }
 
@@ -94,7 +94,7 @@ final class SignalHandlingTest extends TestCase
         });
         $adapter = new InMemoryAdapter();
         $producer = $this->createQueue($adapter);
-        $message = IdEnvelope::fromMessage($producer->push(new GenericMessage('failing', null)));
+        $messageId = IdData::fromMessage($producer->push(new GenericMessage('failing', null)))->id;
         $failure = new RuntimeException('Worker failed.');
         $worker = $this->createMock(WorkerInterface::class);
         $worker->method('process')->willThrowException($failure);
@@ -109,7 +109,7 @@ final class SignalHandlingTest extends TestCase
         posix_kill(getmypid(), SIGTERM);
 
         self::assertSame([SIGTERM], $applicationSignals);
-        self::assertSame(MessageStatus::WAITING, $adapter->status($message->getId()));
+        self::assertSame(MessageStatus::WAITING, $adapter->status($messageId));
     }
 
     public static function consumerMethodProvider(): iterable
@@ -130,13 +130,13 @@ final class SignalHandlingTest extends TestCase
         });
         $loop = new SignalLoop();
         $firstAdapter = new InMemoryAdapter();
-        $firstMessage = IdEnvelope::fromMessage(
+        $firstMessage = IdData::fromMessage(
             $this->createQueue($firstAdapter)->push(new GenericMessage('stop', null)),
-        );
+        )->id;
         $secondAdapter = new InMemoryAdapter();
-        $secondMessage = IdEnvelope::fromMessage(
+        $secondMessage = IdData::fromMessage(
             $this->createQueue($secondAdapter)->push(new GenericMessage('later', null)),
-        );
+        )->id;
         $firstWorker = $this->createMock(WorkerInterface::class);
         $firstWorker->expects($this->once())->method('process');
         $firstConsumer = new QueueConsumer($firstWorker, $loop, new NullLogger(), $firstAdapter);
@@ -160,8 +160,8 @@ final class SignalHandlingTest extends TestCase
         posix_kill(getmypid(), SIGTERM);
 
         self::assertSame(0, $result);
-        self::assertSame(MessageStatus::DONE, $firstAdapter->status($firstMessage->getId()));
-        self::assertSame(MessageStatus::WAITING, $secondAdapter->status($secondMessage->getId()));
+        self::assertSame(MessageStatus::DONE, $firstAdapter->status($firstMessage));
+        self::assertSame(MessageStatus::WAITING, $secondAdapter->status($secondMessage));
         self::assertSame([SIGTERM], $applicationSignals);
     }
 

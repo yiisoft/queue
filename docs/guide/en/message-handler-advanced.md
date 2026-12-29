@@ -111,9 +111,9 @@ This way external producers never need to know your internal PHP class names.
 
 The worker recognises three callable signatures:
 
-- `HandlerInterface` — implement the interface; the worker calls `handle(MessageInterface $message): void` directly (covered in [Message handler](message-handler.md)).
-- Invokable class — add `__invoke(MessageInterface $message): void`.
-- Explicit method — reference as `[HandlerClass::class, 'handle']` with `handle(MessageInterface $message): void` as the entry point.
+- `HandlerInterface` — implement the interface; the worker calls `handle(Message $message): void` directly (covered in [Message handler](message-handler.md)).
+- Invokable class — add `__invoke(Message $message): void`.
+- Explicit method — reference as `[HandlerClass::class, 'handle']` with `handle(Message $message): void` as the entry point.
 
 ## Config location (yiisoft/config)
 

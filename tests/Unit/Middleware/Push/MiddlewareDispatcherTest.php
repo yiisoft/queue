@@ -9,7 +9,7 @@ use Psr\Container\ContainerInterface;
 use Yiisoft\Test\Support\Container\SimpleContainer;
 use Yiisoft\Queue\Adapter\AdapterInterface;
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 use Yiisoft\Queue\Middleware\Push\PushHandlerInterface;
 use Yiisoft\Queue\Middleware\Push\PushMiddlewareFactory;
 use Yiisoft\Queue\Middleware\Push\PushMiddlewareDispatcher;
@@ -24,7 +24,7 @@ final class MiddlewareDispatcherTest extends TestCase
         $message = $this->getMessage();
 
         $dispatcher = $this->createDispatcher(middlewareDefinitions: [
-            static function (MessageInterface $message, PushHandlerInterface $handler): MessageInterface {
+            static function (Message $message, PushHandlerInterface $handler): Message {
                 return new GenericMessage('test', 'New closure test data');
             },
         ]);
@@ -63,10 +63,10 @@ final class MiddlewareDispatcherTest extends TestCase
     {
         $message = $this->getMessage();
 
-        $middleware1 = static function (MessageInterface $message, PushHandlerInterface $handler): MessageInterface {
+        $middleware1 = static function (Message $message, PushHandlerInterface $handler): Message {
             return $handler->handlePush(new GenericMessage($message->getType(), 'new test data'));
         };
-        $middleware2 = static function (MessageInterface $message, PushHandlerInterface $handler): MessageInterface {
+        $middleware2 = static function (Message $message, PushHandlerInterface $handler): Message {
             return $handler->handlePush($message);
         };
 
@@ -80,8 +80,8 @@ final class MiddlewareDispatcherTest extends TestCase
     {
         $message = $this->getMessage();
 
-        $middleware1 = static fn(MessageInterface $message, PushHandlerInterface $handler): MessageInterface => new GenericMessage($message->getType(), 'first');
-        $middleware2 = static fn(MessageInterface $message, PushHandlerInterface $handler): MessageInterface => new GenericMessage($message->getType(), 'second');
+        $middleware1 = static fn(Message $message, PushHandlerInterface $handler): Message => new GenericMessage($message->getType(), 'first');
+        $middleware2 = static fn(Message $message, PushHandlerInterface $handler): Message => new GenericMessage($message->getType(), 'second');
 
         $dispatcher = $this->createDispatcher(middlewareDefinitions: [$middleware1, $middleware2]);
 
@@ -99,7 +99,7 @@ final class MiddlewareDispatcherTest extends TestCase
             new PushMiddlewareFactory($container),
             $middlewareDefinitions,
             new class implements PushHandlerInterface {
-                public function handlePush(MessageInterface $message): MessageInterface
+                public function handlePush(Message $message): Message
                 {
                     return $message;
                 }
@@ -112,7 +112,7 @@ final class MiddlewareDispatcherTest extends TestCase
         return new SimpleContainer($instances);
     }
 
-    private function getMessage(): MessageInterface
+    private function getMessage(): Message
     {
         return new GenericMessage('handler', 'data');
     }

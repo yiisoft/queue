@@ -7,7 +7,7 @@ namespace Yiisoft\Queue\Message\Serializer;
 use Yiisoft\Queue\Message\ClassResolver\ArrayMessageClassResolver;
 use Yiisoft\Queue\Message\ClassResolver\MessageClassResolverInterface;
 use Yiisoft\Queue\Message\GenericMessage;
-use Yiisoft\Queue\Message\MessageInterface;
+use Yiisoft\Queue\Message\Message;
 
 use function is_array;
 use function is_string;
@@ -20,8 +20,8 @@ use function is_string;
  * array and resolves the message class from the type via the resolver, falling back to {@see GenericMessage}
  * if the type is not registered.
  *
- * @phpstan-import-type MessagePayload from MessageInterface
- * @phpstan-import-type MessageMeta from MessageInterface
+ * @phpstan-import-type MessagePayload from Message
+ * @phpstan-import-type MessageMeta from Message
  */
 final class MessageSerializer implements MessageSerializerInterface
 {
@@ -29,7 +29,7 @@ final class MessageSerializer implements MessageSerializerInterface
 
     /**
      * @param MessageEncoderInterface $encoder Encoder used to encode and decode message data.
-     * @param MessageClassResolverInterface|array<string, class-string<MessageInterface>> $classResolver Resolver for
+     * @param MessageClassResolverInterface|array<string, class-string<Message>> $classResolver Resolver for
      * message classes, or a map of type to class.
      */
     public function __construct(
@@ -41,7 +41,7 @@ final class MessageSerializer implements MessageSerializerInterface
             : $classResolver;
     }
 
-    public function serialize(MessageInterface $message): string
+    public function serialize(Message $message): string
     {
         return $this->encoder->encode([
             'type' => $message->getType(),
@@ -50,7 +50,7 @@ final class MessageSerializer implements MessageSerializerInterface
         ]);
     }
 
-    public function unserialize(string $value): MessageInterface
+    public function unserialize(string $value): Message
     {
         $data = $this->encoder->decode($value);
 
